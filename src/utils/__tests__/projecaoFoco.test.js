@@ -23,8 +23,9 @@ describe('offsetDoMes', () => {
 describe('estadoInicialDoFoco', () => {
   it('abre o mês certo com o dia expandido', () => {
     expect(estadoInicialDoFoco({ date: '2027-02-10' }, '2026-12-01')).toEqual({
-      monthOffset: 2, date: '2027-02-10', expanded: { '2027-02-10': true },
+      monthOffset: 2, date: '2027-02-10', motivo: 'duplicidade', expanded: { '2027-02-10': true },
     })
+    expect(estadoInicialDoFoco({ date: '2027-02-10', motivo: 'vinculo' }, '2026-12-01').motivo).toBe('vinculo')
   })
   it('sem foco ou com data inválida a Projeção abre normal', () => {
     expect(estadoInicialDoFoco(null, '2026-12-01')).toBeNull()

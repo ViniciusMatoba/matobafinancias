@@ -185,8 +185,8 @@ export function AppProvider({ user, children }) {
     setView(dest);
   }, []);
 
-  const abrirNaProjecao = useCallback((date) => {
-    setProjecaoFoco({ date, n: Date.now() });
+  const abrirNaProjecao = useCallback((date, motivo = 'duplicidade') => {
+    setProjecaoFoco({ date, motivo, n: Date.now() });
     setView('projection');
   }, []);
 

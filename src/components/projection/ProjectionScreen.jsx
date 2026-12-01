@@ -529,11 +529,13 @@ export default function ProjectionScreen({ transactions, wallets, cards = [], ta
 
                 {avisoFoco && inicioFoco && (
                   <div style={{ marginBottom: 8, padding: '10px 12px', borderRadius: 10, background: 'rgba(245,158,11,0.12)', border: '1px solid rgba(245,158,11,0.4)', fontSize: 12, color: 'var(--text-primary)', lineHeight: 1.5 }}>
-                    🔎 Possível duplicidade em {inicioFoco.date.slice(8, 10)}/{inicioFoco.date.slice(5, 7)}. Abra o dia (já está aberto), toque em editar na fatura repetida e use "Somente esta" para corrigir ou excluir a que sobra.
+                    {inicioFoco.motivo === 'vinculo'
+                      ? <>🔗 Fatura de {inicioFoco.date.slice(8, 10)}/{inicioFoco.date.slice(5, 7)}: o dia já está aberto para você conferir os itens antes de vincular ao cartão.</>
+                      : <>🔎 Possível duplicidade em {inicioFoco.date.slice(8, 10)}/{inicioFoco.date.slice(5, 7)}. Abra o dia (já está aberto), toque em editar na fatura repetida e use "Somente esta" para corrigir ou excluir a que sobra.</>}
                     <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
                       {onVoltarConfig && (
                         <button type="button" onClick={onVoltarConfig} style={{ padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 600, background: 'var(--primary)', color: '#fff', border: 'none', cursor: 'pointer' }}>
-                          Voltar à verificação
+                          {inicioFoco.motivo === 'vinculo' ? 'Voltar aos cartões' : 'Voltar à verificação'}
                         </button>
                       )}
                       <button type="button" onClick={() => setAvisoFoco(false)} style={{ padding: '6px 12px', borderRadius: 8, fontSize: 12, background: 'none', color: 'var(--text-secondary)', border: '1px solid var(--border)', cursor: 'pointer' }}>
