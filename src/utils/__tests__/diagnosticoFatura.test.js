@@ -3,7 +3,7 @@ import { diagnosticoDaFatura, vencimentoNoMes } from '../diagnosticoFatura'
 
 const CARD = { id: 'c1', nome: 'Nubank', diaVencimento: 10, diaFechamento: 3, limite: 5000 }
 const fat = (id, dataInicio, valor, extra = {}) => ({ id, tipo: 'cartao', frequencia: 'unico', cartaoId: 'c1', descricao: 'Fatura', dataInicio, valor, ...extra })
-const HOJE = '2026-12-01' // próximo vencimento considerado: 10/12
+const HOJE = '2026-12-01' // ciclo atual: vence 10/12
 
 describe('vencimentoNoMes', () => {
   it('usa o dia do cartão e respeita meses curtos', () => {
@@ -13,8 +13,8 @@ describe('vencimentoNoMes', () => {
   })
 })
 
-describe('diagnosticoDaFatura', () => {
-  it('fatura no dia do vencimento entra na atual; a do mês seguinte é futura', () => {
+describe('diagnosticoDaFatura (por ciclo)', () => {
+  it('fatura no ciclo atual entra na atual; a do mês seguinte é futura', () => {
     const d = diagnosticoDaFatura(CARD, [fat('a', '2026-12-10', 400), fat('b', '2027-01-10', 300)], HOJE)
     expect(d.vencimento).toBe('2026-12-10')
     expect(d.faturaAtual).toBe(400)
@@ -22,17 +22,18 @@ describe('diagnosticoDaFatura', () => {
     expect(d.foraDoVencimento).toEqual([])
   })
 
-  it('fatura com data diferente do vencimento NÃO entra na atual e é apontada', () => {
+  it('fatura em outro dia do ciclo entra na atual, mas é apontada como fora do dia de vencimento', () => {
     const d = diagnosticoDaFatura(CARD, [fat('a', '2026-12-05', 400)], HOJE)
-    expect(d.faturaAtual).toBe(0)
-    expect(d.linhas[0]).toMatchObject({ status: 'data-diferente', esperado: '2026-12-10' })
+    expect(d.faturaAtual).toBe(400)
+    expect(d.linhas[0]).toMatchObject({ status: 'atual', foraDoDia: true, esperado: '2026-12-10' })
     expect(d.foraDoVencimento).toHaveLength(1)
   })
 
-  it('fatura paga/conferida aparece como paga e não entra', () => {
-    const d = diagnosticoDaFatura(CARD, [fat('a', '2026-12-10', 400, { conferido: true })], HOJE)
+  it('fatura paga/conferida aparece como paga, não entra e não é apontada', () => {
+    const d = diagnosticoDaFatura(CARD, [fat('a', '2026-12-05', 400, { conferido: true })], HOJE)
     expect(d.faturaAtual).toBe(0)
     expect(d.linhas[0].status).toBe('paga')
+    expect(d.foraDoVencimento).toEqual([])
   })
 
   it('só olha faturas deste cartão', () => {
@@ -41,9 +42,8 @@ describe('diagnosticoDaFatura', () => {
     expect(d.faturaAtual).toBe(0)
   })
 
-  it('o total do diagnóstico bate com o da Fatura Atual (mesmo cálculo)', () => {
-    const lista = [fat('a', '2026-12-10', 400), fat('b', '2026-12-10', 150)]
-    expect(diagnosticoDaFatura(CARD, lista, HOJE).faturaAtual).toBe(550)
+  it('o total do diagnóstico bate com o do resumo do cartão', () => {
+    expect(diagnosticoDaFatura(CARD, [fat('a', '2026-12-10', 400), fat('b', '2026-12-10', 150)], HOJE).faturaAtual).toBe(550)
   })
 
   it('sem lançamentos não quebra', () => {

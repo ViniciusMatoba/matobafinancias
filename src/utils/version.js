@@ -1,7 +1,14 @@
-export const APP_VERSION = '1.6.213';
+export const APP_VERSION = '1.6.214';
 export const APP_VERSION_DATE = '01/12/2026';
 
 export const CHANGELOG = [
+  {
+    version: '1.6.214',
+    date: '01/12/2026',
+    changes: [
+      'Configurações → Cartões de Crédito: cada cartão agora mostra Limite total, Total utilizado (com % e barra) = faturas em aberto + parcelas e compras futuras, Fatura atual (aberta no período, com a data de vencimento), Faturas anteriores em aberto (quando houver), Parcelas e compras futuras e Limite disponível = limite − total utilizado (com aviso se passar do limite). A fatura passa a valer pelo ciclo em que a data cai, então uma fatura lançada em outro dia que não o vencimento também aparece (antes ficava zerada). O diagnóstico "Ver como a Fatura Atual é calculada" segue a mesma regra e avisa quais faturas estão em dia diferente do vencimento do cartão. Só leitura: não altera datas, valores nem a Projeção.',
+    ],
+  },
   {
     version: '1.6.213',
     date: '01/12/2026',

@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { CreditCard, Plus, Trash2, Pencil } from 'lucide-react';
 import VincularFaturasCartao from './VincularFaturasCartao';
 import DiagnosticoFatura from './DiagnosticoFatura';
-import { formatBRL, formatBRLInput, normalizeBRLInput, parseBRLInput, numberToBRLInput, todayStr } from '../../utils/formatters';
-import { calcFaturaCard } from '../../utils/projectionCalc';
+import { formatBRL, formatBRLInput, normalizeBRLInput, parseBRLInput, numberToBRLInput, formatDate, todayStr } from '../../utils/formatters';
+import { resumoDoCartao } from '../../utils/resumoCartao';
 
 const CARD_COLORS = ['#3b82f6','#6366f1','#a855f7','#ec4899','#10b981','#f59e0b','#ef4444','#14b8a6'];
 
@@ -90,7 +90,8 @@ export default function CardManager({ cards, transactions = [], onAdd, onUpdate,
 
       {cards.map(card => {
         // Calcular estatísticas de limite comprometido
-        const { faturaAtual, comprometidoFuturo, limiteDisponivel } = calcFaturaCard(card, transactions, todayStr());
+        const r = resumoDoCartao(card, transactions, todayStr());
+        const corUso = r.pctUsado < 50 ? 'var(--entrada)' : r.pctUsado < 80 ? '#f59e0b' : 'var(--saida)';
 
         return editing === card.id ? (
           <CardForm
@@ -133,14 +134,29 @@ export default function CardManager({ cards, transactions = [], onAdd, onUpdate,
                 <span>Limite Total:</span>
                 <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{formatBRL(card.limite || 0)}</span>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span>Fatura Atual:</span>
-                <span style={{ fontWeight: 600, color: 'var(--saida)' }}>-{formatBRL(faturaAtual)}</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, fontWeight: 700 }}>
+                <span style={{ color: 'var(--text-primary)' }}>Total utilizado:</span>
+                <span style={{ color: corUso }}>{formatBRL(r.utilizado)}{r.limite > 0 ? ` (${r.pctUsado}%)` : ''}</span>
               </div>
-              {comprometidoFuturo > 0 && (
+              {r.limite > 0 && (
+                <div style={{ height: 4, background: 'var(--border)', borderRadius: 2, overflow: 'hidden' }}>
+                  <div style={{ height: '100%', width: `${r.pctUsado}%`, background: corUso, transition: 'width 0.3s' }} />
+                </div>
+              )}
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span>Fatura atual (vence {formatDate(r.vencimento)}):</span>
+                <span style={{ fontWeight: 600, color: 'var(--saida)' }}>{formatBRL(r.faturaAtual)}</span>
+              </div>
+              {r.emAtraso > 0 && (
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span>Parcelados Futuros:</span>
-                  <span style={{ color: 'var(--text-muted)' }}>-{formatBRL(comprometidoFuturo)}</span>
+                  <span>Faturas anteriores em aberto:</span>
+                  <span style={{ fontWeight: 600, color: '#f59e0b' }}>{formatBRL(r.emAtraso)}</span>
+                </div>
+              )}
+              {r.futuro > 0 && (
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span>Parcelas e compras futuras:</span>
+                  <span style={{ color: 'var(--text-muted)' }}>{formatBRL(r.futuro)}</span>
                 </div>
               )}
               <div style={{
@@ -148,9 +164,12 @@ export default function CardManager({ cards, transactions = [], onAdd, onUpdate,
                 borderTop: '1px solid var(--border)', paddingTop: 6, marginTop: 2,
                 fontSize: 12, fontWeight: 700
               }}>
-                <span style={{ color: 'var(--text-primary)' }}>Limite Disponível:</span>
-                <span style={{ color: 'var(--entrada)' }}>{formatBRL(limiteDisponivel)}</span>
+                <span style={{ color: 'var(--text-primary)' }}>Limite disponível:</span>
+                <span style={{ color: r.estourou ? 'var(--saida)' : 'var(--entrada)' }}>{formatBRL(r.disponivel)}</span>
               </div>
+              {r.estourou && (
+                <p style={{ margin: 0, fontSize: 10, color: 'var(--saida)' }}>⚠️ O total utilizado passou do limite cadastrado.</p>
+              )}
             </div>
             <DiagnosticoFatura card={card} transactions={transactions} onAbrirNaProjecao={onAbrirNaProjecao} />
           </div>

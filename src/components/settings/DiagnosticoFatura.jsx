@@ -3,7 +3,7 @@ import { formatBRL, formatDate, todayStr } from '../../utils/formatters';
 import { diagnosticoDaFatura, ROTULO_STATUS } from '../../utils/diagnosticoFatura';
 import { marcarVoltar } from '../../utils/projecaoFoco';
 
-const COR = { atual: '#10b981', futura: 'var(--text-muted)', passada: '#f59e0b', paga: 'var(--text-muted)', 'data-diferente': 'var(--saida)' };
+const COR = { atual: '#10b981', futura: 'var(--text-muted)', passada: '#f59e0b', paga: 'var(--text-muted)' };
 
 /**
  * "Por que a Fatura Atual está assim?": lista as faturas vinculadas a este cartão e diz se cada uma entra ou não.
@@ -17,8 +17,8 @@ export default function DiagnosticoFatura({ card, transactions = [], onAbrirNaPr
   return (
     <div style={{ marginTop: 8 }}>
       {fora > 0 && (
-        <p style={{ margin: '0 0 6px', fontSize: 11, color: 'var(--saida)', lineHeight: 1.5 }}>
-          ⚠️ {fora} fatura{fora > 1 ? 's' : ''} deste cartão com data diferente do vencimento (dia {card.diaVencimento}) — não entra{fora > 1 ? 'm' : ''} na Fatura Atual.
+        <p style={{ margin: '0 0 6px', fontSize: 11, color: '#f59e0b', lineHeight: 1.5 }}>
+          ⚠️ {fora} fatura{fora > 1 ? 's' : ''} deste cartão com data diferente do vencimento (dia {card.diaVencimento}): entra{fora > 1 ? 'm' : ''} nos valores acima, mas não aparece{fora > 1 ? 'm' : ''} no selo "Vence" da Projeção nem na fatura do formulário e do bot.
         </p>
       )}
       <button type="button" onClick={() => setAberto(v => !v)}
@@ -28,7 +28,7 @@ export default function DiagnosticoFatura({ card, transactions = [], onAbrirNaPr
       {aberto && (
         <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 6 }}>
           <p style={{ margin: 0, fontSize: 11, color: 'var(--text-muted)', lineHeight: 1.5 }}>
-            Fatura considerada: vencimento em <strong>{formatDate(d.vencimento)}</strong> ({formatBRL(d.faturaAtual)}). Só entram faturas vinculadas a este cartão, não pagas, com a data exatamente no dia de vencimento do cartão.
+            Fatura atual: vencimento em <strong>{formatDate(d.vencimento)}</strong> ({formatBRL(d.faturaAtual)}). Entram as faturas vinculadas a este cartão, ainda não pagas, cujo vencimento cai no ciclo (do vencimento anterior até este).
           </p>
           {d.linhas.length === 0 && (
             <p style={{ margin: 0, fontSize: 11, color: 'var(--text-muted)' }}>Nenhuma fatura vinculada a este cartão a partir do mês anterior.</p>
@@ -41,7 +41,7 @@ export default function DiagnosticoFatura({ card, transactions = [], onAbrirNaPr
                 </p>
                 <p style={{ margin: 0, fontSize: 11, color: COR[l.status] }}>
                   {ROTULO_STATUS[l.status]}
-                  {l.status === 'data-diferente' ? ` (o vencimento seria ${formatDate(l.esperado)})` : ''}
+                  {l.foraDoDia && l.status !== 'paga' ? ` · data diferente do vencimento do cartão (seria ${formatDate(l.esperado)})` : ''}
                 </p>
               </div>
               {onAbrirNaProjecao && (

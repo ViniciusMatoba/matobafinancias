@@ -1,7 +1,7 @@
 {
-  "version": "1.6.213",
+  "version": "1.6.214",
   "date": "01/12/2026",
   "notes": [
-    "Projeção: cada fatura de cartão mostra a qual cartão está vinculada (\"Cartão · 💳 Nubank\", com a cor do cartão), também na lista fechada do dia; fatura sem cartão ou com cartão que não existe mais aparece com aviso \"⚠️ sem cartão vinculado\" / \"⚠️ cartão não encontrado\". Configurações → Cartões: cada cartão ganhou \"Ver como a Fatura Atual é calculada\", que lista as faturas vinculadas e diz se cada uma entra na Fatura Atual, no ciclo seguinte, se já foi paga ou se tem data diferente do vencimento do cartão (nesse caso não entra em fatura nenhuma) — com aviso em vermelho quando houver. Só lê e explica; não altera datas nem valores."
+    "Configurações → Cartões de Crédito: cada cartão agora mostra Limite total, Total utilizado (com % e barra) = faturas em aberto + parcelas e compras futuras, Fatura atual (aberta no período, com a data de vencimento), Faturas anteriores em aberto (quando houver), Parcelas e compras futuras e Limite disponível = limite − total utilizado (com aviso se passar do limite). A fatura passa a valer pelo ciclo em que a data cai, então uma fatura lançada em outro dia que não o vencimento também aparece (antes ficava zerada). O diagnóstico \"Ver como a Fatura Atual é calculada\" segue a mesma regra e avisa quais faturas estão em dia diferente do vencimento do cartão. Só leitura: não altera datas, valores nem a Projeção."
   ]
 }
