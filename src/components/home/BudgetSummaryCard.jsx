@@ -5,7 +5,7 @@ import { expandDespesas } from '../../utils/despesas';
 import { expandGastos } from '../../utils/gastos';
 import { PERCENTUAL_CATEGORIES, CATEGORY_ORDER } from '../../utils/categories';
 import { rotuloMesOrcamento } from '../../utils/orcamentoMes';
-import { computeTagStats, tagsById } from '../../utils/tags';
+import { tagsById } from '../../utils/tags';
 
 const DAY_NAMES = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 const SOURCE_LABELS = {
@@ -49,7 +49,7 @@ export default function BudgetSummaryCard({
   // Gasto do mês = o que SAIU DA CONTA no mês: despesas na própria data e faturas do cartão na data em que foram PAGAS
   // (ou no vencimento, enquanto não pagas), com cada item na sua categoria. As compras do mês no cartão (pela data da
   // compra) aparecem à parte, em `comprasCartao`.
-  const { totals, details, catTags } = useMemo(() => {
+  const { totals, details } = useMemo(() => {
     const totals  = Object.fromEntries(CATEGORY_ORDER.map(id => [id, 0]));
     const details = Object.fromEntries(CATEGORY_ORDER.map(id => [id, []]));
     const eventos = expandGastos(transactions, from, to);
@@ -80,8 +80,7 @@ export default function BudgetSummaryCard({
       details[cat].sort((a, b) => a.date.localeCompare(b.date));
     });
 
-    // tags dentro de cada categoria (só tags reais; "sem tag" fica de fora)
-    return { totals, details, catTags: computeTagStats(eventos, tags).catTags };
+    return { totals, details };
   }, [transactions, from, to, today, cardsMap, tags]);
 
   // Compras feitas no cartão neste mês (pela data da compra): ainda podem estar por pagar
@@ -236,20 +235,7 @@ export default function BudgetSummaryCard({
                     </p>
                   )}
 
-                  {/* Principais tags dentro da categoria */}
-                  {catTags[id] && (
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, marginTop: 5 }}>
-                      {Object.entries(catTags[id]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([tagId, valor]) => {
-                        const t = tagsById(tags)[tagId];
-                        if (!t) return null;
-                        return (
-                          <span key={tagId} style={{ fontSize: 10, fontWeight: 600, padding: '1px 7px', borderRadius: 10, background: `${t.cor}22`, color: t.cor }}>
-                            🏷 {t.label} · {fmtVal(valor)}
-                          </span>
-                        );
-                      })}
-                    </div>
-                  )}
+                  {/* As tags que compõem a categoria só aparecem ao tocar (detalhe da categoria) */}
                 </button>
               );
             })}
@@ -357,6 +343,38 @@ export default function BudgetSummaryCard({
                 </div>
               ) : (
                 <>
+                  {/* Tags que compõem a categoria (só existe quando algum item tem tag) */}
+                  {activeItems.some(i => i.tag) && (
+                    <div style={{
+                      background: 'var(--bg-surface)', border: '1px solid var(--border)',
+                      borderRadius: 12, padding: '12px 14px', marginBottom: 16,
+                    }}>
+                      <p style={{
+                        margin: '0 0 8px', fontSize: 11, fontWeight: 600,
+                        color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em',
+                      }}>
+                        Por tag
+                      </p>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                        {Object.values(
+                          activeItems.reduce((acc, item) => {
+                            const chave = item.tag?.label || '__sem';
+                            acc[chave] = acc[chave] || { label: item.tag?.label || 'Sem tag', cor: item.tag?.cor, total: 0 };
+                            acc[chave].total += item.valor;
+                            return acc;
+                          }, {})
+                        )
+                          .sort((a, b) => (a.cor ? 0 : 1) - (b.cor ? 0 : 1) || b.total - a.total)
+                          .map(t => (
+                            <div key={t.label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 12 }}>
+                              <span style={{ fontWeight: 600, color: t.cor || 'var(--text-muted)' }}>🏷 {t.label}</span>
+                              <span style={{ color: 'var(--text-secondary)', fontWeight: 600 }}>{fmtVal(t.total)}</span>
+                            </div>
+                          ))}
+                      </div>
+                    </div>
+                  )}
+
                   {/* Resumo agrupado por Descrição (Subcategoria) */}
                   <div style={{
                     background: 'var(--bg-surface)', border: '1px solid var(--border)',

@@ -78,7 +78,7 @@ npm run release   # ✅ USAR ESTE — fluxo completo (Git Push + deploy no GitHu
 ## Sistema de Versão
 
 - **Arquivo**: `src/utils/version.js` — exporta `APP_VERSION`, `APP_VERSION_DATE`, `CHANGELOG[]`
-- **Versão atual**: v1.6.219
+- **Versão atual**: v1.6.220
 
 ### Regra de bump
 
@@ -118,9 +118,10 @@ Verificações ocorrem: na abertura, ao ganhar foco e a cada 60 segundos.
 
 ## Estado Atual (atualizar após cada sessão)
 
-**Versão**: v1.6.219 — 01/12/2026
+**Versão**: v1.6.220 — 01/12/2026
 
 **Últimas features**:
+- v1.6.220 — Home: `BudgetSummaryCard` sem os chips de tags por categoria (só total/orçamento/barra); o detalhe (modal) ganhou "Por tag" calculado dos itens da categoria (`activeItems[].tag`, "Sem tag" por último). `computeTagStats`/`catTags` deixaram de ser usados nesse card
 - v1.6.219 — Progresso da reserva (Investimentos): `reservaGoalId` da tela = escolha explícita (`reservaEscolhida`) OU caixinha de nome "Reserva de Emergência" (`acharCaixinhaReserva(goals, null)`, igual à Home); vincular o investido sem caixinha a uma caixinha, sem reserva definida, a marca como reserva (`onVinculado` → `usarComoReserva`); sem reserva o card mostra aviso. Causa do bug: criar/vincular caixinha não definia qual é a reserva
 - v1.6.218 — "Suas caixinhas" (`CaixinhasManager`) lista o investido com `classeInvestimento:'caixinha'` SEM `metaId` válido (`caixinhaSemVinculo` em `classesInvestimento.js`) e oferece "Vincular a uma caixinha…" (grava `metaId` em todos os lançamentos via `updateMany`). REGRA mantida: o Progresso da reserva (`reservaDaCaixinha`), a Home e o bot só somam lançamentos ligados por `metaId` à caixinha escolhida como reserva; classe "caixinha" sozinha NÃO conta como reserva (decisão a confirmar com o usuário se quiser automático)
 - v1.6.217 — ABA "INVESTIMENTOS" (antes "Investir"; rótulo no `BottomNav`) REORGANIZADA em `InvestimentosScreen.jsx`: progresso da reserva primeiro; configuração (perfil/meses/despesas/caixinha) só aparece como formulário na 1ª vez (`configurado` = salvo em `config.investimentos` com perfil, `mesesMeta>0`, `despesasMens>0`) e depois vira resumo + "Editar"/"Cancelar" (cancelar volta aos valores salvos); meses = campo numérico digitável (1–120); "Total investido" tem "Editar" que abre `AportesClassifier` com a prop `embutido` (reclassifica aportes por descrição); "Alocação por classe" separada por tipo com `itensPorOrigem` (`classesInvestimento.js`: soma das linhas = `investidoPorOrigem`, travado em `itensPorOrigem.test.js`); `CaixinhasManager` em card próprio e "Usar na reserva" grava na hora (`usarComoReserva`)

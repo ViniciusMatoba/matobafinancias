@@ -1,7 +1,14 @@
-export const APP_VERSION = '1.6.219';
+export const APP_VERSION = '1.6.220';
 export const APP_VERSION_DATE = '01/12/2026';
 
 export const CHANGELOG = [
+  {
+    version: '1.6.220',
+    date: '01/12/2026',
+    changes: [
+      'Home → Orçamento do mês: cada categoria agora mostra só o total (gasto / orçamento e a barra); as tags que a compõem saíram da lista. Ao tocar na categoria, o detalhe ganhou o bloco "Por tag" (total de cada tag e "Sem tag"), acima do resumo por subcategoria e da lista de lançamentos.',
+    ],
+  },
   {
     version: '1.6.219',
     date: '01/12/2026',
