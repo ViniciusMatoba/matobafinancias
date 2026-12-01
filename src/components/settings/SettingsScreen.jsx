@@ -20,7 +20,7 @@ import { useInstallPrompt } from '../../hooks/useInstallPrompt';
 import { APP_VERSION, CHANGELOG } from '../../utils/version';
 
 
-export default function SettingsScreen({ user, cards, wallets, goals, transactions, config, onSaveConfig, onAddCard, onUpdateCard, onRemoveCard, onAddWallet, onUpdateWallet, onRemoveWallet, onLogout, onResetTour, onUpdateApp, onUpdateTransaction, onUpdateManyTransactions, onAbrirNaProjecao }) {
+export default function SettingsScreen({ user, cards, wallets, goals, transactions, config, onSaveConfig, onAddCard, onUpdateCard, onRemoveCard, onAddWallet, onUpdateWallet, onRemoveWallet, onLogout, onResetTour, onUpdateApp, onUpdateTransaction, onUpdateManyTransactions, onAbrirNaProjecao, onPagarFatura }) {
   const [helpOpen, setHelpOpen] = useState(false);
   const [budgetOpen, setBudgetOpen] = useState(false);
   const [cardsOpen, setCardsOpen] = useState(() => lerVoltar() === 'cartoes'); // volta aberta depois de ir à Projeção
@@ -371,7 +371,7 @@ export default function SettingsScreen({ user, cards, wallets, goals, transactio
           {cardsOpen && (
             <div style={{ padding: '0 16px 16px', borderTop: '1px solid var(--border)' }}>
               <div style={{ paddingTop: 14 }}>
-                <CardManager cards={cards} transactions={transactions} onAdd={onAddCard} onUpdate={onUpdateCard} onRemove={onRemoveCard} onUpdateTransaction={onUpdateTransaction} onAbrirNaProjecao={onAbrirNaProjecao} />
+                <CardManager cards={cards} transactions={transactions} onAdd={onAddCard} onUpdate={onUpdateCard} onRemove={onRemoveCard} onUpdateTransaction={onUpdateTransaction} onAbrirNaProjecao={onAbrirNaProjecao} onPagarFatura={onPagarFatura} />
               </div>
             </div>
           )}

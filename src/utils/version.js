@@ -1,7 +1,14 @@
-export const APP_VERSION = '1.6.214';
+export const APP_VERSION = '1.6.215';
 export const APP_VERSION_DATE = '01/12/2026';
 
 export const CHANGELOG = [
+  {
+    version: '1.6.215',
+    date: '01/12/2026',
+    changes: [
+      'Configurações → Cartões de Crédito: novo botão "✅ Fatura paga" em cada cartão (mostra quanto está em aberto) para registrar o pagamento de faturas que já venceram. A janela lista as faturas vencidas e ainda em aberto; em cada uma você confirma o valor pago e a data do pagamento (por padrão, os da própria fatura; a data não pode ser futura) e toca em "Paga". Há também "Marcar as N faturas reais como pagas" (com confirmação). NÃO debita a conta de novo: a fatura já estava no saldo na data do vencimento, então o pagamento só a confirma (a fatura vira conferida, sem lançamento novo); parcela projetada é substituída por um lançamento pago, não somada. Se o valor pago for diferente, só a diferença muda o saldo. Testes travam que o saldo fica idêntico. Pagar a fatura libera o limite: o Total utilizado do cartão baixa pelo valor pago e o Limite disponível sobe (parcelas futuras continuam comprometidas). Correção: fatura recorrente (mensal/semanal) deixou de somar os meses futuros ao Total utilizado, pois esse limite ainda não foi usado.',
+    ],
+  },
   {
     version: '1.6.214',
     date: '01/12/2026',

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { CreditCard, Plus, Trash2, Pencil } from 'lucide-react';
 import VincularFaturasCartao from './VincularFaturasCartao';
 import DiagnosticoFatura from './DiagnosticoFatura';
+import FaturaPagaCartao from './FaturaPagaCartao';
 import { formatBRL, formatBRLInput, normalizeBRLInput, parseBRLInput, numberToBRLInput, formatDate, todayStr } from '../../utils/formatters';
 import { resumoDoCartao } from '../../utils/resumoCartao';
 
@@ -66,9 +67,10 @@ function CardForm({ initial, onSave, onCancel }) {
   );
 }
 
-export default function CardManager({ cards, transactions = [], onAdd, onUpdate, onRemove, onUpdateTransaction, onAbrirNaProjecao }) {
+export default function CardManager({ cards, transactions = [], onAdd, onUpdate, onRemove, onUpdateTransaction, onAbrirNaProjecao, onPagarFatura }) {
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState(null);
+  const [pagando, setPagando] = useState(null); // id do cartão com a janela "Fatura paga" aberta
   return (
     <div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
@@ -171,6 +173,12 @@ export default function CardManager({ cards, transactions = [], onAdd, onUpdate,
                 <p style={{ margin: 0, fontSize: 10, color: 'var(--saida)' }}>⚠️ O total utilizado passou do limite cadastrado.</p>
               )}
             </div>
+            {onPagarFatura && (
+              <button type="button" onClick={() => setPagando(card.id)}
+                style={{ marginTop: 10, width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '9px 12px', borderRadius: 10, fontSize: 13, fontWeight: 700, background: 'rgba(16,185,129,0.12)', color: '#10b981', border: '1px solid rgba(16,185,129,0.4)', cursor: 'pointer' }}>
+                ✅ Fatura paga{r.emAtraso > 0 ? ` · ${formatBRL(r.emAtraso)} em aberto` : ''}
+              </button>
+            )}
             <DiagnosticoFatura card={card} transactions={transactions} onAbrirNaProjecao={onAbrirNaProjecao} />
           </div>
         );
@@ -182,6 +190,9 @@ export default function CardManager({ cards, transactions = [], onAdd, onUpdate,
         </p>
       )}
 
+      {pagando && cards.find(c => c.id === pagando) && (
+        <FaturaPagaCartao card={cards.find(c => c.id === pagando)} transactions={transactions} onPagarFatura={onPagarFatura} onClose={() => setPagando(null)} />
+      )}
       <VincularFaturasCartao cards={cards} transactions={transactions} onUpdateTransaction={onUpdateTransaction} onAbrirNaProjecao={onAbrirNaProjecao} />
     </div>
   );

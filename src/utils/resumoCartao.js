@@ -33,8 +33,12 @@ export function resumoDoCartao(card, transactions, today) {
   let faturaAtual = 0, emAtraso = 0, futuro = 0;
   for (const o of abertas) {
     const v = Number(o.valor) || 0;
-    if (o.date > proximoVenc) futuro += v;
-    else if (o.date > inicioCiclo) faturaAtual += v;
+    if (o.date > proximoVenc) {
+      // Fatura recorrente (mensal/semanal) nos meses seguintes ainda não foi usada: não é limite comprometido.
+      // Só entram o que já está lançado como compromisso: parcelas e faturas únicas futuras.
+      if (['mensal', 'semanal', 'diario'].includes(o.tx.frequencia)) continue;
+      futuro += v;
+    } else if (o.date > inicioCiclo) faturaAtual += v;
     else emAtraso += v;
   }
   faturaAtual = c2(faturaAtual); emAtraso = c2(emAtraso); futuro = c2(futuro);

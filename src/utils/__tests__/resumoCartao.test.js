@@ -54,6 +54,32 @@ describe('resumoDoCartao', () => {
     expect(r.pctUsado).toBe(100)
   })
 
+  it('fatura recorrente mensal: só o ciclo atual conta; os meses futuros ainda não usaram limite', () => {
+    const r = resumoDoCartao(CARD, [fat('r', '2026-12-10', 200, { frequencia: 'mensal' })], HOJE)
+    expect(r.faturaAtual).toBe(200)
+    expect(r.futuro).toBe(0)
+    expect(r.utilizado).toBe(200)
+  })
+
+  it('pagar a fatura libera o limite: o total utilizado baixa e o disponível sobe', () => {
+    const antes = [fat('a', '2026-10-10', 300), fat('b', '2026-12-10', 400), fat('c', '2027-01-10', 100)]
+    const rAntes = resumoDoCartao(CARD, antes, HOJE)
+    const depois = antes.map(t => (t.id === 'a' ? { ...t, conferido: true } : t))
+    const rDepois = resumoDoCartao(CARD, depois, HOJE)
+    expect(rAntes.utilizado - rDepois.utilizado).toBe(300)
+    expect(rDepois.disponivel - rAntes.disponivel).toBe(300)
+  })
+
+  it('pagar a fatura que tem parcelas libera só o valor pago; as parcelas futuras continuam comprometidas', () => {
+    const f = fat('p', '2026-12-10', 200, { itens: [{ descricao: 'TV', valor: 200, isParcelado: true, parcelaAtual: 1, totalParcelas: 4, categoria: 'conforto' }] })
+    const rAntes = resumoDoCartao(CARD, [f], HOJE)
+    const rDepois = resumoDoCartao(CARD, [{ ...f, conferido: true }], HOJE)
+    expect(rAntes.utilizado).toBe(800)
+    expect(rDepois.utilizado).toBe(600)   // sobram as parcelas 2, 3 e 4
+    expect(rDepois.faturaAtual).toBe(0)
+    expect(rDepois.futuro).toBe(600)
+  })
+
   it('sem limite cadastrado: sem percentual e sem estouro; sem lançamentos tudo zero', () => {
     expect(resumoDoCartao({ ...CARD, limite: 0 }, [fat('a', '2026-12-10', 400)], HOJE)).toMatchObject({ pctUsado: 0, estourou: false, disponivel: 0, utilizado: 400 })
     expect(resumoDoCartao(CARD, [], HOJE)).toMatchObject({ utilizado: 0, faturaAtual: 0, disponivel: 5000 })

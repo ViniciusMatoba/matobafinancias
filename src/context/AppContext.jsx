@@ -10,6 +10,7 @@ import { addMonths, todayStr } from '../utils/formatters';
 import { expandOccurrences } from '../utils/projectionCalc';
 import { expandGastos } from '../utils/gastos';
 import { docPagamentoFaturaProjetada } from '../utils/faturaProjetada';
+import { planoDePagamentoFatura } from '../utils/faturasPagasCartao';
 import { PERCENTUAL_CATEGORIES } from '../utils/categories';
 import { datasDoEscopo, validarNovaData } from '../utils/ocorrencia';
 
@@ -458,6 +459,23 @@ export function AppProvider({ user, children }) {
     }
   };
 
+  // Marcar uma fatura em aberto (já vencida) como PAGA, a partir de Configurações → Cartões. Não debita a conta de novo:
+  // a fatura real vira conferida; a parcela projetada é substituída por um lançamento pago (ver planoDePagamentoFatura).
+  const registrarPagamentoFatura = async (item, occDate, { paymentDate, valor }) => {
+    const plano = planoDePagamentoFatura(item, occDate, { paymentDate, valor }, transactions);
+    if (!plano) { showToast('Erro: fatura de origem não encontrada.', 'error'); return false; }
+    try {
+      for (const u of plano.updates) await update(u.id, u.data);
+      for (const doc of plano.adds) await add(doc);
+      showToast('✅ Fatura marcada como paga (sem novo débito na conta).');
+      return true;
+    } catch (err) {
+      console.error('[registrarPagamentoFatura]', err);
+      showToast('Erro ao registrar a fatura paga.', 'error');
+      return false;
+    }
+  };
+
   const confirmRecurrenceAction = async (scope) => {
     const { tx, occDate, newData, novaData, action } = recurrenceAction;
     setRecurrenceAction(null);
@@ -532,7 +550,7 @@ export function AppProvider({ user, children }) {
     projecaoFoco, abrirNaProjecao,
     handleSave, handleDelete, handleAdjustBalance,
     handleLancarResgate,
-    openPayModal, confirmPayment,
+    openPayModal, confirmPayment, registrarPagamentoFatura,
     confirmCartaoEditScope, confirmRecurrenceAction,
     handleCompleteTour,
     // helpers

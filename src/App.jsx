@@ -44,7 +44,7 @@ function AppShell({ user, authConfirmed, setAuthConfirmed, login, register, logi
     handleNavigate, handleEdit, handleClone,
     projecaoFoco, abrirNaProjecao,
     handleSave, handleDelete, handleAdjustBalance, handleLancarResgate,
-    openPayModal, confirmPayment,
+    openPayModal, confirmPayment, registrarPagamentoFatura,
     confirmCartaoEditScope, confirmRecurrenceAction,
     handleCompleteTour,
     getParceladoEndDate,
@@ -220,6 +220,7 @@ function AppShell({ user, authConfirmed, setAuthConfirmed, login, register, logi
             onUpdateTransaction={update}
             onUpdateManyTransactions={updateMany}
             onAbrirNaProjecao={abrirNaProjecao}
+            onPagarFatura={registrarPagamentoFatura}
           />
         )}
 
