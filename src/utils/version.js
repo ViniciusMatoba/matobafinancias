@@ -1,7 +1,14 @@
-export const APP_VERSION = '1.6.211';
+export const APP_VERSION = '1.6.212';
 export const APP_VERSION_DATE = '01/12/2026';
 
 export const CHANGELOG = [
+  {
+    version: '1.6.212',
+    date: '01/12/2026',
+    changes: [
+      'Faturas de cartão agora precisam de um cartão: o formulário de lançamento não deixa salvar uma fatura (tipo Cartão de crédito) sem escolher o cartão cadastrado. Antes o campo era opcional e a fatura ficava "solta", sem entrar na fatura/limite do cartão. Em Configurações → Cartões, a seção de vínculo agora também mostra o retrato (quantos lançamentos de cartão, quantos vinculados, por cartão) e passa a listar faturas ligadas a um cartão que não existe mais (cartão excluído e recadastrado), além das sem cartão. O vínculo continua manual, uma a uma.',
+    ],
+  },
   {
     version: '1.6.211',
     date: '01/12/2026',

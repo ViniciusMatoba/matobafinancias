@@ -2,8 +2,10 @@ import { normalizeText } from './tags';
 
 /**
  * Vínculo de lançamentos de fatura com os cartões cadastrados (conferência manual, uma a uma).
- *  - lançamento de cartão (tipo 'cartao') sem `cartaoId`       → grava `cartaoId`
- *  - saída lançada como "fatura" sem vínculo                    → grava `cartaoVinculo` (provisão, entra na fatura do cartão)
+ *  - lançamento de cartão (tipo 'cartao') SEM `cartaoId`                         → situação 'sem'   → grava `cartaoId`
+ *  - lançamento de cartão com `cartaoId` de um cartão que NÃO existe mais        → situação 'orfao' → grava `cartaoId`
+ *    (cartão excluído e recadastrado: o id novo é outro e a fatura fica "solta")
+ *  - saída lançada como "fatura" sem vínculo                                      → grava `cartaoVinculo`
  * Vincular NÃO muda o caixa nem a Projeção (datas e valores continuam iguais): só alimenta fatura/limite do cartão,
  * histórico de faturas, parcelas e avisos.
  */
@@ -21,19 +23,40 @@ export function sugestaoDeCartao(tx, cards) {
   return null;
 }
 
-/** Lançamentos de fatura ainda sem cartão, do mais antigo ao mais novo: [{ tx, kind, campo, sugestao }]. */
+/** Lançamentos de fatura ainda sem cartão válido, do mais antigo ao mais novo: [{ tx, kind, campo, situacao, sugestao }]. */
 export function faturasSemCartao(transactions, cards) {
+  const ids = new Set((cards || []).map(c => c.id));
   const out = [];
   for (const tx of transactions || []) {
-    if (!tx || tx.cartaoId || tx.cartaoVinculo) continue;
+    if (!tx || tx.cartaoVinculo) continue;
     if (tx.ajuste === true || tx.resgate === true) continue;
-    let kind = null;
-    if (ehLancamentoDeCartao(tx)) kind = 'cartao';
-    else if (tx.tipo === 'saida' && pareceFatura(tx)) kind = 'saida';
-    if (!kind) continue;
-    out.push({ tx, kind, campo: kind === 'cartao' ? 'cartaoId' : 'cartaoVinculo', sugestao: sugestaoDeCartao(tx, cards) });
+    if (ehLancamentoDeCartao(tx)) {
+      if (tx.cartaoId && ids.has(tx.cartaoId)) continue; // já vinculado a um cartão que existe
+      out.push({ tx, kind: 'cartao', campo: 'cartaoId', situacao: tx.cartaoId ? 'orfao' : 'sem', sugestao: sugestaoDeCartao(tx, cards) });
+    } else if (!tx.cartaoId && tx.tipo === 'saida' && pareceFatura(tx)) {
+      out.push({ tx, kind: 'saida', campo: 'cartaoVinculo', situacao: 'sem', sugestao: sugestaoDeCartao(tx, cards) });
+    }
   }
   return out.sort((a, b) => String(a.tx.dataInicio).localeCompare(String(b.tx.dataInicio)));
+}
+
+/**
+ * Retrato dos lançamentos de cartão: { total, vinculados, sem, orfaos, porCartao: { [cardId]: n } }.
+ * Serve para o usuário ver de relance quantos estão ligados a cada cartão.
+ */
+export function resumoDeVinculos(transactions, cards) {
+  const ids = new Set((cards || []).map(c => c.id));
+  const r = { total: 0, vinculados: 0, sem: 0, orfaos: 0, porCartao: {} };
+  for (const tx of transactions || []) {
+    if (!tx || tx.ajuste === true || tx.resgate === true || !ehLancamentoDeCartao(tx)) continue;
+    r.total += 1;
+    if (tx.cartaoId && ids.has(tx.cartaoId)) {
+      r.vinculados += 1;
+      r.porCartao[tx.cartaoId] = (r.porCartao[tx.cartaoId] || 0) + 1;
+    } else if (tx.cartaoId) r.orfaos += 1;
+    else r.sem += 1;
+  }
+  return r;
 }
 
 /** O que gravar no lançamento ao vincular. */

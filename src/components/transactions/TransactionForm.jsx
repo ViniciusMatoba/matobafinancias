@@ -313,6 +313,12 @@ export default function TransactionForm({ onSave, onCancel, initial, cards, wall
     valor = parseBRLInput(form.valor);
     if (!valor || isNaN(valor)) { setErro('Informe o valor principal válido.'); return; }
 
+    // Fatura de cartão precisa de um cartão cadastrado: sem ele o lançamento não entra na fatura, no limite nem nos avisos
+    if (form.tipo === 'cartao' && cards?.length > 0 && !cards.some(c => c.id === form.cartaoId)) {
+      setErro('Selecione o cartão desta fatura (em Cartão de crédito) antes de salvar.');
+      return;
+    }
+
     if (useItens) {
       itensToSave = itens.map(item => {
         const pAtual = parseInt(item.parcelaAtual) || 0;

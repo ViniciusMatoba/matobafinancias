@@ -78,7 +78,7 @@ npm run release   # ✅ USAR ESTE — fluxo completo (Git Push + deploy no GitHu
 ## Sistema de Versão
 
 - **Arquivo**: `src/utils/version.js` — exporta `APP_VERSION`, `APP_VERSION_DATE`, `CHANGELOG[]`
-- **Versão atual**: v1.6.211
+- **Versão atual**: v1.6.212
 
 ### Regra de bump
 
@@ -118,9 +118,10 @@ Verificações ocorrem: na abertura, ao ganhar foco e a cada 60 segundos.
 
 ## Estado Atual (atualizar após cada sessão)
 
-**Versão**: v1.6.211 — 01/12/2026
+**Versão**: v1.6.212 — 01/12/2026
 
 **Últimas features**:
+- v1.6.212 — FATURA DE CARTÃO EXIGE CARTÃO: `TransactionForm.handleSubmit` bloqueia salvar `tipo:'cartao'` sem `cartaoId` válido quando há cartões cadastrados (antes o campo era opcional — causa de faturas "soltas", fora de `calcFaturaCard`, histórico, parcelas e avisos). `vinculoCartao.js`: `faturasSemCartao` agora também lista `cartaoId` ÓRFÃO (não bate com nenhum cartão cadastrado; `situacao:'orfao'`) e `resumoDeVinculos` (total/vinculados/sem/órfãos/por cartão) aparece no topo da seção "Faturas e cartões". Vínculo segue manual. Pendente conhecido: lançamentos criados pelo SMS (`smsWebhook`, fora de escopo) podem nascer com `cartaoId` nulo
 - v1.6.211 — VINCULAR FATURAS AOS CARTÕES (manual, com conferência): `settings/VincularFaturasCartao.jsx` (dentro de `CardManager`, substitui a lista antiga) + `src/utils/vinculoCartao.js` (`faturasSemCartao`, `sugestaoDeCartao`, `dadosDoVinculo`, `avisoDeDuplicidadeNoVinculo`). Candidatos: `tipo:'cartao'`/`frequencia:'cartao'` sem `cartaoId` (grava `cartaoId`) e `saida` com "fatura" na descrição sem vínculo (grava `cartaoVinculo`, que `calcFaturaCard` já conta). Sugestão = único cartão cujo nome está na descrição, ou único cartão cadastrado; NADA grava sem o toque em "Vincular". "ver na Projeção" reutiliza `abrirNaProjecao(date, 'vinculo')` (foco com `motivo`; banner e botão "Voltar aos cartões"); retorno reabre a seção via `sessionStorage` (`marcarVoltar/lerVoltar/limparVoltar` em `projecaoFoco.js`, valores 'duplicidades'|'cartoes'). Não altera caixa/Projeção. Vínculo automático em massa fica para depois da conferência manual
 - v1.6.210 — DUPLICIDADES → PROJEÇÃO: em `FaturasDuplicadasSettings` cada ocorrência de parcela em dobro, pagamento redundante e fatura repetida é um botão "ver na Projeção" (`onAbrirNaProjecao` = `abrirNaProjecao` do AppContext, que grava `projecaoFoco {date}` e vai para `projection`; `handleNavigate` limpa o foco). `ProjectionScreen` recebe `foco`/`onVoltarConfig`: `estadoInicialDoFoco` (`src/utils/projecaoFoco.js`, `offsetDoMes`) define o mês (monthOffset), expande o dia e rola até `#dia-YYYY-MM-DD`; faixa de aviso com "Voltar à verificação". Voltar às Configurações reabre a seção e verifica de novo (flag em `sessionStorage` `matoba:voltarDuplicidades`, com try/catch). A correção em si continua manual pela edição da Projeção ("Somente esta")
 - v1.6.209 — TAGS NA HOME SEGUEM O ORÇAMENTO: `TagsHomeCard` usa o MÊS INTEIRO da data navegada (`periodoTags(data,'mes')`) com `expandGastos` (saiu da conta), igual ao `BudgetSummaryCard`; cada tag mostra "já saiu · previsto" (`saiuEPrevistoPorTag`, `date > hoje` = previsto, mesma divisão do orçamento); total fecha com o do orçamento (aporte fora); limite da tag compara com o mês inteiro. Seletor "Saiu da conta | Por compra" REMOVIDO do card (`eventosDaVisao`/`VISOES_TAG`/`visaoValida` seguem em `tagsHome.js`, sem uso na Home); acumulado/dia/7 dias também continuam no código. Bot `/tags` não alterado

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'lucide-react';
 import { formatBRL, formatDate } from '../../utils/formatters';
-import { avisoDeDuplicidadeNoVinculo, dadosDoVinculo, faturasSemCartao } from '../../utils/vinculoCartao';
+import { avisoDeDuplicidadeNoVinculo, dadosDoVinculo, faturasSemCartao, resumoDeVinculos } from '../../utils/vinculoCartao';
 import { limparVoltar, marcarVoltar } from '../../utils/projecaoFoco';
 
 const MAX_LISTA = 15;
@@ -22,7 +22,29 @@ export default function VincularFaturasCartao({ cards = [], transactions = [], o
   useEffect(() => { limparVoltar('cartoes'); }, []);
 
   const itens = useMemo(() => faturasSemCartao(transactions, cards), [transactions, cards]);
-  if (cards.length === 0 || (itens.length === 0 && feitos === 0)) return null;
+  const resumo = useMemo(() => resumoDeVinculos(transactions, cards), [transactions, cards]);
+  if (cards.length === 0 || (resumo.total === 0 && itens.length === 0 && feitos === 0)) return null;
+
+  const nomeDoCartao = Object.fromEntries(cards.map(c => [c.id, c.nome]));
+  const porCartaoTexto = Object.entries(resumo.porCartao).map(([id, n]) => `${nomeDoCartao[id] || 'Cartão'}: ${n}`).join(' · ');
+  const retrato = (
+    <p style={{ margin: '0 0 10px', fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+      Lançamentos de cartão: <strong>{resumo.total}</strong> · vinculados a um cartão cadastrado: <strong>{resumo.vinculados}</strong>
+      {resumo.sem > 0 ? <> · <span style={{ color: 'var(--saida)' }}>sem cartão: <strong>{resumo.sem}</strong></span></> : null}
+      {resumo.orfaos > 0 ? <> · <span style={{ color: 'var(--saida)' }}>com cartão que não existe mais: <strong>{resumo.orfaos}</strong></span></> : null}
+      {porCartaoTexto ? <><br />{porCartaoTexto}</> : null}
+    </p>
+  );
+
+  if (itens.length === 0 && feitos === 0) {
+    return (
+      <div style={{ marginTop: 20 }}>
+        <p style={{ margin: '0 0 6px', fontSize: 14, fontWeight: 600, color: 'var(--text-primary)' }}>🔗 Faturas e cartões</p>
+        {retrato}
+        <p style={{ margin: 0, fontSize: 12, color: '#10b981', fontWeight: 600 }}>✅ Todas as faturas de cartão já estão vinculadas a um cartão cadastrado.</p>
+      </div>
+    );
+  }
 
   const cardIdDe = (it) => escolhas[it.tx.id] ?? it.sugestao?.cardId ?? '';
 
@@ -60,6 +82,7 @@ export default function VincularFaturasCartao({ cards = [], transactions = [], o
           </span>
         )}
       </div>
+      {retrato}
       <p style={{ margin: '0 0 12px', fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.5 }}>
         Confira cada lançamento e escolha o cartão. O cartão sugerido é só uma sugestão: nada é salvo até você tocar em "Vincular".
         Vincular não muda datas nem valores da Projeção; só liga a fatura ao cartão (limite, histórico e avisos).
@@ -84,6 +107,7 @@ export default function VincularFaturasCartao({ cards = [], transactions = [], o
                   <p style={{ margin: 0, fontSize: 11, color: 'var(--text-muted)' }}>
                     {formatDate(it.tx.dataInicio)} · {formatBRL(it.tx.valor)}
                     {it.kind === 'saida' ? ' · lançada como saída' : ''}
+                    {it.situacao === 'orfao' ? ' · ligada a um cartão que não existe mais' : ''}
                     {Array.isArray(it.tx.itens) && it.tx.itens.length > 0 ? ` · ${it.tx.itens.length} ite${it.tx.itens.length > 1 ? 'ns' : 'm'}` : ''}
                   </p>
                 </div>

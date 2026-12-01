@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { sugestaoDeCartao, faturasSemCartao, dadosDoVinculo, avisoDeDuplicidadeNoVinculo } from '../vinculoCartao'
+import { sugestaoDeCartao, faturasSemCartao, dadosDoVinculo, avisoDeDuplicidadeNoVinculo, resumoDeVinculos } from '../vinculoCartao'
 
 const NUBANK = { id: 'c1', nome: 'Nubank' }
 const ITAU = { id: 'c2', nome: 'Itaú' }
@@ -52,6 +52,33 @@ describe('faturasSemCartao', () => {
   it('lista vazia ou indefinida não quebra', () => {
     expect(faturasSemCartao([], [NUBANK])).toEqual([])
     expect(faturasSemCartao(undefined, undefined)).toEqual([])
+  })
+})
+
+describe('cartão que não existe mais (cartaoId órfão) e retrato dos vínculos', () => {
+  const cards = [NUBANK, ITAU]
+  const lista = [
+    fat('ok', { cartaoId: 'c1' }),
+    fat('ok2', { cartaoId: 'c2' }),
+    fat('sem'),
+    fat('velho', { cartaoId: 'c-apagado', dataInicio: '2026-10-10' }),
+    { id: 'x', tipo: 'saida', frequencia: 'unico', descricao: 'Mercado', dataInicio: '2026-12-01', valor: 5 },
+  ]
+
+  it('cartaoId que não bate com nenhum cartão cadastrado entra na lista como "orfao"', () => {
+    const r = faturasSemCartao(lista, cards)
+    expect(r.map(x => [x.tx.id, x.situacao])).toEqual([['velho', 'orfao'], ['sem', 'sem']])
+    expect(r[0]).toMatchObject({ kind: 'cartao', campo: 'cartaoId' })
+  })
+
+  it('com o cartão certo cadastrado de novo, o órfão deixa de aparecer só quando o id bate', () => {
+    expect(faturasSemCartao(lista, [...cards, { id: 'c-apagado', nome: 'Antigo' }]).map(x => x.tx.id)).toEqual(['sem'])
+  })
+
+  it('resumo: total, vinculados, sem cartão, órfãos e contagem por cartão (só lançamentos de cartão)', () => {
+    expect(resumoDeVinculos(lista, cards)).toEqual({ total: 4, vinculados: 2, sem: 1, orfaos: 1, porCartao: { c1: 1, c2: 1 } })
+    expect(resumoDeVinculos([], cards)).toEqual({ total: 0, vinculados: 0, sem: 0, orfaos: 0, porCartao: {} })
+    expect(resumoDeVinculos(undefined, undefined).total).toBe(0)
   })
 })
 
