@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { CreditCard, Plus, Trash2, Pencil } from 'lucide-react';
 import VincularFaturasCartao from './VincularFaturasCartao';
+import DiagnosticoFatura from './DiagnosticoFatura';
 import { formatBRL, formatBRLInput, normalizeBRLInput, parseBRLInput, numberToBRLInput, todayStr } from '../../utils/formatters';
 import { calcFaturaCard } from '../../utils/projectionCalc';
 
@@ -151,6 +152,7 @@ export default function CardManager({ cards, transactions = [], onAdd, onUpdate,
                 <span style={{ color: 'var(--entrada)' }}>{formatBRL(limiteDisponivel)}</span>
               </div>
             </div>
+            <DiagnosticoFatura card={card} transactions={transactions} onAbrirNaProjecao={onAbrirNaProjecao} />
           </div>
         );
       })}

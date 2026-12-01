@@ -1,7 +1,14 @@
-export const APP_VERSION = '1.6.212';
+export const APP_VERSION = '1.6.213';
 export const APP_VERSION_DATE = '01/12/2026';
 
 export const CHANGELOG = [
+  {
+    version: '1.6.213',
+    date: '01/12/2026',
+    changes: [
+      'Projeção: cada fatura de cartão mostra a qual cartão está vinculada ("Cartão · 💳 Nubank", com a cor do cartão), também na lista fechada do dia; fatura sem cartão ou com cartão que não existe mais aparece com aviso "⚠️ sem cartão vinculado" / "⚠️ cartão não encontrado". Configurações → Cartões: cada cartão ganhou "Ver como a Fatura Atual é calculada", que lista as faturas vinculadas e diz se cada uma entra na Fatura Atual, no ciclo seguinte, se já foi paga ou se tem data diferente do vencimento do cartão (nesse caso não entra em fatura nenhuma) — com aviso em vermelho quando houver. Só lê e explica; não altera datas nem valores.',
+    ],
+  },
   {
     version: '1.6.212',
     date: '01/12/2026',

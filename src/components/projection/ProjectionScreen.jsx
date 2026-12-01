@@ -106,6 +106,14 @@ export default function ProjectionScreen({ transactions, wallets, cards = [], ta
 
   const toggle = (date) => setExpanded(e => ({ ...e, [date]: !e[date] }));
 
+  // Cartão ao qual a fatura está vinculada (nome e cor), ou o aviso de que não está — só quando há cartões cadastrados
+  const rotuloCartao = (tx) => {
+    if (!tx || tx.tipo !== 'cartao' || !(cards?.length > 0)) return null;
+    const c = cards.find(x => x.id === tx.cartaoId);
+    if (c) return { texto: `💳 ${c.nome}`, cor: c.cor || 'var(--primary)' };
+    return { texto: tx.cartaoId ? '⚠️ cartão não encontrado' : '⚠️ sem cartão vinculado', cor: '#f59e0b' };
+  };
+
   // Mapa de badges de fechamento/vencimento por data
   const cardBadges = useMemo(() => {
     if (!cards?.length || !days.length) return {};
@@ -530,7 +538,7 @@ export default function ProjectionScreen({ transactions, wallets, cards = [], ta
                 {avisoFoco && inicioFoco && (
                   <div style={{ marginBottom: 8, padding: '10px 12px', borderRadius: 10, background: 'rgba(245,158,11,0.12)', border: '1px solid rgba(245,158,11,0.4)', fontSize: 12, color: 'var(--text-primary)', lineHeight: 1.5 }}>
                     {inicioFoco.motivo === 'vinculo'
-                      ? <>🔗 Fatura de {inicioFoco.date.slice(8, 10)}/{inicioFoco.date.slice(5, 7)}: o dia já está aberto para você conferir os itens antes de vincular ao cartão.</>
+                      ? <>🔗 Fatura de {inicioFoco.date.slice(8, 10)}/{inicioFoco.date.slice(5, 7)}: o dia já está aberto para você conferir o cartão e os itens da fatura.</>
                       : <>🔎 Possível duplicidade em {inicioFoco.date.slice(8, 10)}/{inicioFoco.date.slice(5, 7)}. Abra o dia (já está aberto), toque em editar na fatura repetida e use "Somente esta" para corrigir ou excluir a que sobra.</>}
                     <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
                       {onVoltarConfig && (
@@ -644,6 +652,7 @@ export default function ProjectionScreen({ transactions, wallets, cards = [], ta
                                     }}>
                                       {item.tx.descricao || cfg.label}
                                     </span>
+                                    {(() => { const c = rotuloCartao(item.tx); return c ? <span style={{ fontSize: 10, color: c.cor, fontWeight: 600, flexShrink: 0 }}>{c.texto}</span> : null; })()}
                                     <span style={{ fontSize: 11, color: cfg.color, flexShrink: 0 }}>
                                       {cfg.sign > 0 ? '+' : '-'}{formatBRL(item.valor)}
                                     </span>
@@ -780,6 +789,7 @@ export default function ProjectionScreen({ transactions, wallets, cards = [], ta
                                     </p>
                                     <p style={{ margin: 0, fontSize: 10, color: 'var(--text-muted)' }}>
                                       {cfg.label}
+                                      {(() => { const c = rotuloCartao(item.tx); return c ? <span style={{ color: c.cor, fontWeight: 600 }}> · {c.texto}</span> : null; })()}
                                       {item.parcela ? ` · ${item.parcela}/${item.totalParcelas}x` : ''}
                                       {item.tx.frequencia !== 'unico' && item.tx.frequencia !== 'parcelado' ? ' · Recorrente' : ''}
                                     </p>

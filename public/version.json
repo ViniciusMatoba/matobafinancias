@@ -1,7 +1,7 @@
 {
-  "version": "1.6.212",
+  "version": "1.6.213",
   "date": "01/12/2026",
   "notes": [
-    "Faturas de cartão agora precisam de um cartão: o formulário de lançamento não deixa salvar uma fatura (tipo Cartão de crédito) sem escolher o cartão cadastrado. Antes o campo era opcional e a fatura ficava \"solta\", sem entrar na fatura/limite do cartão. Em Configurações → Cartões, a seção de vínculo agora também mostra o retrato (quantos lançamentos de cartão, quantos vinculados, por cartão) e passa a listar faturas ligadas a um cartão que não existe mais (cartão excluído e recadastrado), além das sem cartão. O vínculo continua manual, uma a uma."
+    "Projeção: cada fatura de cartão mostra a qual cartão está vinculada (\"Cartão · 💳 Nubank\", com a cor do cartão), também na lista fechada do dia; fatura sem cartão ou com cartão que não existe mais aparece com aviso \"⚠️ sem cartão vinculado\" / \"⚠️ cartão não encontrado\". Configurações → Cartões: cada cartão ganhou \"Ver como a Fatura Atual é calculada\", que lista as faturas vinculadas e diz se cada uma entra na Fatura Atual, no ciclo seguinte, se já foi paga ou se tem data diferente do vencimento do cartão (nesse caso não entra em fatura nenhuma) — com aviso em vermelho quando houver. Só lê e explica; não altera datas nem valores."
   ]
 }
