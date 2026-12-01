@@ -198,6 +198,29 @@ export function valoresDoInvestido({ transactions, goals = [], hoje, reservaGoal
 }
 
 /**
+ * Investimento classificado como "Caixinha / resgate imediato" que NÃO está ligado a nenhuma caixinha criada (sem
+ * `metaId` válido). Devolve { valor (até hoje, já com resgates e ajustes), ids } para mostrar em "Suas caixinhas" e
+ * permitir vincular depois (gravar `metaId` em todos os ids).
+ */
+export function caixinhaSemVinculo({ transactions, goals = [], hoje }) {
+  const metas = new Set((goals || []).map(g => g.id));
+  let valor = 0;
+  const ids = [];
+  for (const t of transactions || []) {
+    if (t.classeInvestimento !== 'caixinha' || (t.metaId && metas.has(t.metaId))) continue;
+    if (ehAjuste(t)) {
+      if (t.dataInicio && t.dataInicio <= hoje) { valor += Number(t.valor) || 0; ids.push(t.id); }
+      continue;
+    }
+    const sinal = t.tipo === 'investimento' ? 1 : ehResgate(t) ? -1 : 0;
+    if (!sinal) continue;
+    ids.push(t.id);
+    for (const o of expandOccurrences(t, '2020-01-01', hoje)) valor += sinal * (Number(o.valor) || 0);
+  }
+  return { valor: Math.round(valor * 100) / 100, ids };
+}
+
+/**
  * Lançamento de "Atualizar valor": você informa quanto vale HOJE e o app grava a diferença (rendimento, ou perda se
  * negativa) como ajuste do investido. `alvo` = { tipo: 'caixinha', id } ou { tipo: 'classe', id }. Sem diferença, null.
  */

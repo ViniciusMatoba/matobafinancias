@@ -523,6 +523,7 @@ export default function InvestimentosScreen({ transactions, wallets, goals, conf
             onAddGoal={onAddGoal} onUpdateGoal={onUpdateGoal}
             onRemoveGoal={async (id) => { await onRemoveGoal(id); if (id === reservaGoalId) usarComoReserva(''); }}
             onUsarComoReserva={usarComoReserva}
+            onUpdateMany={onUpdateMany}
           />
         </div>
 

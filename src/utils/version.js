@@ -1,7 +1,14 @@
-export const APP_VERSION = '1.6.217';
+export const APP_VERSION = '1.6.218';
 export const APP_VERSION_DATE = '01/12/2026';
 
 export const CHANGELOG = [
+  {
+    version: '1.6.218',
+    date: '01/12/2026',
+    changes: [
+      'Investimentos → Suas caixinhas: o valor investido como "Caixinha / resgate imediato" que não estava ligado a nenhuma caixinha agora aparece na lista ("ainda não ligado a uma caixinha") e pode ser vinculado a uma caixinha pelo seletor "Vincular a uma caixinha…". Ao vincular à caixinha da reserva, o valor passa a contar no Progresso da reserva (que soma só o que está ligado à caixinha escolhida como reserva), na Home e no bot.',
+    ],
+  },
   {
     version: '1.6.217',
     date: '01/12/2026',

@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Plus, Pencil, Trash2, Check, X } from 'lucide-react';
-import { formatBRL } from '../../utils/formatters';
+import { formatBRL, todayStr } from '../../utils/formatters';
 import { saldoCaixinha } from '../../utils/caixinha';
+import { caixinhaSemVinculo } from '../../utils/classesInvestimento';
 
 const CORES = ['#3b82f6', '#8b5cf6', '#ec4899', '#f43f5e', '#f97316', '#eab308', '#22c55e', '#06b6d4'];
 
@@ -15,7 +16,18 @@ const campo = {
  * Criar, renomear (nome e meta) e excluir caixinhas. Uma caixinha é só um destino de aportes (`metaId`) com nome,
  * cor e meta opcional; o saldo vem dos lançamentos (`saldoCaixinha`). Excluir NÃO apaga os aportes já feitos.
  */
-export default function CaixinhasManager({ goals, transactions, reservaGoalId, onAddGoal, onUpdateGoal, onRemoveGoal, onUsarComoReserva }) {
+export default function CaixinhasManager({ goals, transactions, reservaGoalId, onAddGoal, onUpdateGoal, onRemoveGoal, onUsarComoReserva, onUpdateMany }) {
+  const semVinculo = useMemo(
+    () => caixinhaSemVinculo({ transactions, goals, hoje: todayStr() }),
+    [transactions, goals]
+  );
+  const [vinculando, setVinculando] = useState(false);
+  const vincular = async (goalId) => {
+    setVinculando(true);
+    try { await onUpdateMany(semVinculo.ids.map(id => ({ id, data: { metaId: goalId } }))); }
+    catch (e) { console.error('[CaixinhasManager]', e); setErro('Não foi possível vincular. Tente de novo.'); }
+    finally { setVinculando(false); }
+  };
   const [aberto, setAberto] = useState(null); // null | 'novo' | id da caixinha em edição
   const [nome, setNome] = useState('');
   const [meta, setMeta] = useState('');
@@ -119,6 +131,36 @@ export default function CaixinhasManager({ goals, transactions, reservaGoalId, o
       ))}
 
       {aberto === 'novo' && formulario}
+
+      {/* Investido como "Caixinha / resgate imediato" sem caixinha ligada: aparece aqui e pode ser vinculado */}
+      {semVinculo.ids.length > 0 && Math.abs(semVinculo.valor) > 0.004 && (
+        <div style={{ borderBottom: '1px solid var(--border)', padding: '8px 0' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <span style={{ width: 10, height: 10, borderRadius: 5, background: '#14b8a6', flexShrink: 0 }} />
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)' }}>Caixinha / resgate imediato</div>
+              <div style={{ fontSize: 11, color: 'var(--text-secondary)' }}>
+                {formatBRL(semVinculo.valor)} · ainda não ligado a uma caixinha
+              </div>
+            </div>
+          </div>
+          {onUpdateMany && (goals || []).length > 0 && (
+            <select
+              value="" disabled={vinculando}
+              onChange={e => e.target.value && vincular(e.target.value)}
+              style={{ ...campo, marginTop: 8 }}
+            >
+              <option value="">Vincular a uma caixinha…</option>
+              {goals.map(g => <option key={g.id} value={g.id}>{g.nome}</option>)}
+            </select>
+          )}
+          {(goals || []).length === 0 && (
+            <p style={{ margin: '6px 0 0', fontSize: 11, color: 'var(--text-muted)' }}>
+              Crie uma caixinha acima para poder vincular este valor a ela.
+            </p>
+          )}
+        </div>
+      )}
     </div>
   );
 }

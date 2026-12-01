@@ -78,7 +78,7 @@ npm run release   # ✅ USAR ESTE — fluxo completo (Git Push + deploy no GitHu
 ## Sistema de Versão
 
 - **Arquivo**: `src/utils/version.js` — exporta `APP_VERSION`, `APP_VERSION_DATE`, `CHANGELOG[]`
-- **Versão atual**: v1.6.217
+- **Versão atual**: v1.6.218
 
 ### Regra de bump
 
@@ -118,9 +118,10 @@ Verificações ocorrem: na abertura, ao ganhar foco e a cada 60 segundos.
 
 ## Estado Atual (atualizar após cada sessão)
 
-**Versão**: v1.6.217 — 01/12/2026
+**Versão**: v1.6.218 — 01/12/2026
 
 **Últimas features**:
+- v1.6.218 — "Suas caixinhas" (`CaixinhasManager`) lista o investido com `classeInvestimento:'caixinha'` SEM `metaId` válido (`caixinhaSemVinculo` em `classesInvestimento.js`) e oferece "Vincular a uma caixinha…" (grava `metaId` em todos os lançamentos via `updateMany`). REGRA mantida: o Progresso da reserva (`reservaDaCaixinha`), a Home e o bot só somam lançamentos ligados por `metaId` à caixinha escolhida como reserva; classe "caixinha" sozinha NÃO conta como reserva (decisão a confirmar com o usuário se quiser automático)
 - v1.6.217 — ABA "INVESTIMENTOS" (antes "Investir"; rótulo no `BottomNav`) REORGANIZADA em `InvestimentosScreen.jsx`: progresso da reserva primeiro; configuração (perfil/meses/despesas/caixinha) só aparece como formulário na 1ª vez (`configurado` = salvo em `config.investimentos` com perfil, `mesesMeta>0`, `despesasMens>0`) e depois vira resumo + "Editar"/"Cancelar" (cancelar volta aos valores salvos); meses = campo numérico digitável (1–120); "Total investido" tem "Editar" que abre `AportesClassifier` com a prop `embutido` (reclassifica aportes por descrição); "Alocação por classe" separada por tipo com `itensPorOrigem` (`classesInvestimento.js`: soma das linhas = `investidoPorOrigem`, travado em `itensPorOrigem.test.js`); `CaixinhasManager` em card próprio e "Usar na reserva" grava na hora (`usarComoReserva`)
 - v1.6.216 — TELA METAS E CAIXINHAS REMOVIDA (a pedido: não era usada): saíram `components/goals/GoalsScreen.jsx` (incluindo Pense com Calma e simulador), a rota `goals`, o botão da Home, a ajuda/dica `goals`; os botões do banner da reserva na Home abrem `investimentos`. Caixinhas passam a ser geridas em Investir por `investments/CaixinhasManager.jsx` (criar/editar nome-meta-cor/excluir/"Usar na reserva"; excluir NÃO apaga lançamentos com `metaId`). MANTIDOS: `useGoals`, coleção `goals`, `metaId` nos lançamentos, `saldoCaixinha`, reserva, bot (`/meta`, N23). `config.impulseItems`/`economiaAcumulada` ficam órfãos no Firestore (sem uso)
 - v1.6.215 — FATURA PAGA (Configurações → Cartões): botão por cartão abre `settings/FaturaPagaCartao.jsx` com `faturasEmAbertoNoPassado` (`utils/faturasPagasCartao.js`: não conferidas, `date <= hoje`, inclui parcelas projetadas `-proj-`). REGRA CENTRAL: NÃO debitar de novo — `planoDePagamentoFatura`: fatura real → `update(id,{dataInicio: dataPgto, valor, conferido:true})` (mesmo doc, zero lançamento novo); projetada → exclusão no original + UM `docPagamentoFaturaProjetada` (substitui). `calcSaldo` ignora `conferido` e soma por data, então com data do vencimento e valor lançado o saldo fica idêntico (travado em `faturasPagasCartao.test.js`); mudar valor corrige só a diferença; data de pagamento ≤ hoje. `AppContext.registrarPagamentoFatura` executa o plano (→ App → SettingsScreen `onPagarFatura` → CardManager). Lote só para faturas reais (projetadas uma a uma: o pai mudaria `exclusoes` com estado velho). Pagar libera limite: `resumoDoCartao` só soma faturas NÃO conferidas (testado); ajuste: ocorrências futuras de fatura RECORRENTE (mensal/semanal/diario) não entram em `futuro`/`utilizado` (só parcelas e faturas únicas). Limite conhecido: pagamento parcial baixa o valor inteiro da fatura (o saldo restante não é rastreado como rotativo)
