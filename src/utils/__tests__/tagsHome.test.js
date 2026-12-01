@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { periodoTags, gastoNoDia, porDiaDaTag, chaveDaTag, eventosDaVisao, visaoValida, rotuloParcela } from '../tagsHome'
+import { periodoTags, gastoNoDia, porDiaDaTag, chaveDaTag, eventosDaVisao, visaoValida, rotuloParcela, saiuEPrevistoPorTag } from '../tagsHome'
 import { expandDespesas } from '../despesas'
 import { computeTagStats, limitesDoMes, SEM_TAG } from '../tags'
 import { expandGastos } from '../gastos'
@@ -28,6 +28,50 @@ describe('periodoTags', () => {
     expect(periodoTags('2026-11-30', 'mes')).toEqual({ from: '2026-11-01', to: '2026-11-30' })
     expect(periodoTags('2026-12-01', 'mes')).toEqual({ from: '2026-12-01', to: '2026-12-31' })
     expect(periodoTags('2028-02-10', 'mes').to).toBe('2028-02-29')
+  })
+})
+
+describe('card de tags segue o orçamento: mês inteiro, já saiu x previsto', () => {
+  const lista = [
+    tx('a', 200, '2026-12-01', { tag: 'mercado' }),
+    tx('b', 150, '2026-12-20', { tag: 'mercado' }),                 // ainda por vir
+    tx('c', 80, '2026-12-05'),                                       // sem tag
+    { id: 'f', tipo: 'cartao', frequencia: 'unico', cartaoId: 'c1', descricao: 'Fatura', dataInicio: '2026-12-15', valor: 300,
+      itens: [{ descricao: 'Posto', valor: 300, categoria: 'custos_fixos', tag: 'transporte', dataCompra: '2026-11-28' }] },
+    { id: 'ap', tipo: 'investimento', frequencia: 'unico', dataInicio: '2026-12-03', valor: 900, descricao: 'aporte', tag: 'mercado' },
+  ]
+  const { from, to } = periodoTags('2026-12-01', 'mes')
+  const ev = expandGastos(lista, from, to)
+
+  it('fatura que vence depois da data navegada já entra no mês (como no orçamento)', () => {
+    const stats = computeTagStats(ev, TAGS)
+    expect(stats.list.find(t => t.id === 'transporte').value).toBe(300)
+    expect(stats.list.find(t => t.id === 'mercado').value).toBe(350)
+  })
+
+  it('divide cada tag em já saiu (<= hoje) e previsto (> hoje); aporte fica de fora', () => {
+    const r = saiuEPrevistoPorTag(ev, '2026-12-10', TAGS)
+    expect(r.mercado).toEqual({ saiu: 200, previsto: 150 })
+    expect(r.transporte).toEqual({ saiu: 0, previsto: 300 })
+    expect(r[SEM_TAG]).toEqual({ saiu: 80, previsto: 0 })
+  })
+
+  it('hoje é o último dia: tudo já saiu; mês futuro: tudo previsto', () => {
+    expect(saiuEPrevistoPorTag(ev, '2026-12-31', TAGS).transporte).toEqual({ saiu: 300, previsto: 0 })
+    expect(saiuEPrevistoPorTag(ev, '2026-11-01', TAGS).mercado).toEqual({ saiu: 0, previsto: 350 })
+  })
+
+  it('o total das tags fecha com o total do orçamento (mesmo motor, sem aportes)', () => {
+    const totalTags = computeTagStats(ev, TAGS).total
+    const totalOrcamento = ev.filter(e => e.tipo !== 'investimento').reduce((s, e) => s + e.valor, 0)
+    expect(totalTags).toBe(totalOrcamento)
+    const r = saiuEPrevistoPorTag(ev, '2026-12-10', TAGS)
+    expect(Object.values(r).reduce((s, g) => s + g.saiu + g.previsto, 0)).toBe(totalTags)
+  })
+
+  it('o limite da tag compara com o mês inteiro, incluindo o previsto', () => {
+    const l = limitesDoMes(TAGS, computeTagStats(ev, TAGS))
+    expect(l[0]).toMatchObject({ id: 'mercado', gasto: 350, limite: 400 })
   })
 })
 

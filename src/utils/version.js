@@ -1,7 +1,14 @@
-export const APP_VERSION = '1.6.208';
+export const APP_VERSION = '1.6.209';
 export const APP_VERSION_DATE = '01/12/2026';
 
 export const CHANGELOG = [
+  {
+    version: '1.6.209',
+    date: '01/12/2026',
+    changes: [
+      'Home, card "Gastos por tag" agora segue o card de Orçamento: mês inteiro da data navegada (30/11 = novembro, 01/12 = dezembro), regra "saiu da conta" (fatura do cartão conta quando é paga, ou no vencimento enquanto não paga), somando o que já saiu e o que ainda está previsto. Cada tag mostra "R$ X já saiu · R$ Y previsto"; o total fecha com o do orçamento (aportes não entram) e o limite da tag compara com o mês inteiro. O seletor "Saiu da conta | Por compra" foi retirado (por compra não refletia a fatura que você paga no mês). O detalhe dia a dia cobre o mês todo e marca os dias "previsto".',
+    ],
+  },
   {
     version: '1.6.208',
     date: '01/12/2026',

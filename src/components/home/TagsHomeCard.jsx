@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
 import { X } from 'lucide-react';
-import { formatBRL } from '../../utils/formatters';
+import { formatBRL, todayStr } from '../../utils/formatters';
+import { expandGastos } from '../../utils/gastos';
 import { computeTagStats, limitesDoMes, SEM_TAG } from '../../utils/tags';
-import { eventosDaVisao, gastoNoDia, periodoTags, porDiaDaTag, rotuloParcela, VISOES_TAG, visaoValida } from '../../utils/tagsHome';
+import { gastoNoDia, periodoTags, porDiaDaTag, rotuloParcela, saiuEPrevistoPorTag } from '../../utils/tagsHome';
 import { mesDoOrcamento, rotuloMesOrcamento } from '../../utils/orcamentoMes';
 
 const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
@@ -14,32 +15,25 @@ const diaSemana = (iso) => {
 
 const COR_NIVEL = { ok: '#10b981', alerta: '#f59e0b', estourou: '#ef4444' };
 const MAX_LINHAS = 5;
-const CHAVE_VISAO = 'matoba:tagsHomeVisao';
 
 /**
- * "Gastos por tag" na Home: ranking das tags que mais pesaram no ACUMULADO DO MÊS ATÉ a data navegada (do dia 1º até a
- * data), com o limite da tag quando existe e o detalhe dia a dia ao tocar. Gasto = o que saiu da conta (mesma regra do orçamento).
+ * "Gastos por tag" na Home: segue o card de ORÇAMENTO. Mês INTEIRO da data navegada, regra "saiu da conta" (despesa na
+ * própria data; fatura do cartão na data do pagamento ou, enquanto não paga, no vencimento) — o que já saiu mais o que
+ * ainda está previsto. O total fecha com o do orçamento (aportes não entram). Toque numa tag para ver o dia a dia.
  */
 export default function TagsHomeCard({ transactions, tags, selectedDate, hideValues = false, onNavigateSettings }) {
   const fmt = (n) => (hideValues ? '•••' : formatBRL(n));
-  const modo = 'acumulado';
   const [verTodas, setVerTodas] = useState(false);
-  const [aberta, setAberta] = useState(null); // { id, ref } — ref = período/visão em que foi aberta (some se mudar)
-  const [visao, setVisao] = useState(() => {
-    try { return visaoValida(localStorage.getItem(CHAVE_VISAO)); } catch { return 'conta'; }
-  });
-  const escolherVisao = (v) => {
-    setVisao(v);
-    try { localStorage.setItem(CHAVE_VISAO, v); } catch { /* sem armazenamento: vale só nesta sessão */ }
-  };
-  const porCompra = visao === 'compra';
+  const [aberta, setAberta] = useState(null); // { id, ref } — ref = mês em que foi aberta (some se a data mudar de mês)
 
-  const { from, to } = periodoTags(selectedDate, modo);
-  const ref = `${modo}|${visao}|${from}|${to}`;
+  const { from, to } = periodoTags(selectedDate, 'mes');
+  const ref = `${from}|${to}`;
+  const hoje = todayStr();
 
-  const eventos = useMemo(() => eventosDaVisao(transactions, from, to, visao), [transactions, from, to, visao]);
+  const eventos = useMemo(() => expandGastos(transactions, from, to), [transactions, from, to]);
   const stats = useMemo(() => computeTagStats(eventos, tags), [eventos, tags]);
   const doDia = useMemo(() => gastoNoDia(eventos, selectedDate, tags), [eventos, selectedDate, tags]);
+  const saiuPrev = useMemo(() => saiuEPrevistoPorTag(eventos, hoje, tags), [eventos, hoje, tags]);
   const limites = useMemo(
     () => Object.fromEntries(limitesDoMes(tags, stats).map(l => [l.id, l])),
     [tags, stats]
@@ -50,11 +44,12 @@ export default function TagsHomeCard({ transactions, tags, selectedDate, hideVal
   const abertaMeta = abertaId ? stats.list.find(t => t.id === abertaId) : null;
 
   const rotulo = rotuloMesOrcamento(mesDoOrcamento(selectedDate));
-  const ateTexto = `até ${dm(selectedDate)}`;
 
   const semTagsCriadas = !(tags || []).length;
   const maior = Math.max(...stats.list.map(t => t.value), 1);
   const linhas = verTodas ? stats.list : stats.list.slice(0, MAX_LINHAS);
+  const totalPrevisto = Object.values(saiuPrev).reduce((s, g) => s + g.previsto, 0);
+  const totalSaiu = Object.values(saiuPrev).reduce((s, g) => s + g.saiu, 0);
 
   return (
     <>
@@ -63,20 +58,7 @@ export default function TagsHomeCard({ transactions, tags, selectedDate, hideVal
           <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-primary)' }}>
             🏷️ Gastos por tag{rotulo ? ` — ${rotulo}` : ''}
           </span>
-          <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>acumulado do mês {ateTexto}</span>
-        </div>
-        <div role="group" aria-label="Como contar os gastos" style={{ display: 'flex', gap: 6, marginTop: 10 }}>
-          {VISOES_TAG.map(v => {
-            const ativo = v.id === visao;
-            return (
-              <button
-                key={v.id} type="button" aria-pressed={ativo} onClick={() => escolherVisao(v.id)}
-                style={{ flex: 1, padding: '6px 8px', borderRadius: 10, fontSize: 12, fontWeight: 600, cursor: 'pointer', border: `1px solid ${ativo ? 'var(--primary)' : 'var(--border)'}`, background: ativo ? 'var(--primary)' : 'transparent', color: ativo ? '#fff' : 'var(--text-secondary)' }}
-              >
-                {v.label}
-              </button>
-            );
-          })}
+          <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>mês inteiro · inclui o previsto</span>
         </div>
 
         {semTagsCriadas && stats.list.length === 0 ? (
@@ -87,14 +69,15 @@ export default function TagsHomeCard({ transactions, tags, selectedDate, hideVal
             Você ainda não criou tags. Toque para criar em Configurações → Tags e acompanhar os gastos por tag aqui.
           </button>
         ) : stats.list.length === 0 ? (
-          <p style={{ margin: '12px 0 0', fontSize: 12, color: 'var(--text-muted)' }}>Nenhum gasto neste período.</p>
+          <p style={{ margin: '12px 0 0', fontSize: 12, color: 'var(--text-muted)' }}>Nenhum gasto neste mês.</p>
         ) : (
           <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
             {linhas.map(t => {
-              const lim = porCompra ? null : (limites[t.id] || null); // limite da tag acompanha "Saiu da conta"
+              const lim = limites[t.id] || null;
               const cor = lim ? COR_NIVEL[lim.nivel] : t.cor;
               const largura = lim ? Math.min(lim.pct, 100) : (t.value / maior) * 100;
               const noDia = doDia[t.id] || 0;
+              const sp = saiuPrev[t.id] || { saiu: t.value, previsto: 0 };
               return (
                 <button
                   key={t.id} type="button" onClick={() => setAberta({ id: t.id, ref })}
@@ -114,7 +97,10 @@ export default function TagsHomeCard({ transactions, tags, selectedDate, hideVal
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginTop: 3, fontSize: 10, color: 'var(--text-muted)' }}>
                     <span>
-                      {t.id === SEM_TAG ? 'ainda sem tag — toque para ver' : `${t.pct}% do total · ${t.count} lançamento${t.count === 1 ? '' : 's'}`}
+                      {sp.previsto > 0
+                        ? `${fmt(sp.saiu)} já saiu · ${fmt(sp.previsto)} previsto`
+                        : `${t.pct}% do total · ${t.count} lançamento${t.count === 1 ? '' : 's'}`}
+                      {t.id === SEM_TAG ? ' · ainda sem tag, toque para ver' : ''}
                       {noDia > 0 ? ` · no dia +${fmt(noDia)}` : ''}
                     </span>
                     {lim && (
@@ -133,9 +119,7 @@ export default function TagsHomeCard({ transactions, tags, selectedDate, hideVal
               </button>
             )}
             <p style={{ margin: 0, fontSize: 10, color: 'var(--text-muted)' }}>
-              Total no período: {fmt(stats.total)} · {porCompra
-                ? 'pela data da compra; parcelas contam no mesmo dia de cada mês. O limite da tag só aparece em "Saiu da conta".'
-                : 'o que saiu da conta (fatura do cartão conta quando é paga).'} Aportes não entram.
+              Total do mês: {fmt(stats.total)} ({fmt(totalSaiu)} já saiu{totalPrevisto > 0 ? ` · ${fmt(totalPrevisto)} previsto` : ''}) · mesma regra do orçamento: fatura do cartão conta quando é paga (ou no vencimento, se ainda não foi). Aportes não entram.
             </p>
           </div>
         )}
@@ -157,12 +141,16 @@ export default function TagsHomeCard({ transactions, tags, selectedDate, hideVal
               </button>
             </div>
             <p style={{ margin: '0 0 14px', fontSize: 12, color: 'var(--text-secondary)' }}>
-              {fmt(abertaMeta.value)} em {rotulo} {ateTexto} · dia a dia{porCompra ? ' · por data da compra' : ''}
+              {fmt(abertaMeta.value)} em {rotulo} · dia a dia
             </p>
             {dias.map(d => (
               <div key={d.date} style={{ marginBottom: 12, opacity: d.date === selectedDate ? 1 : 0.92 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, fontWeight: 700, color: d.date === selectedDate ? 'var(--primary)' : 'var(--text-secondary)', paddingBottom: 3, borderBottom: '1px solid var(--border)' }}>
-                  <span>{diaSemana(d.date)}, {dm(d.date)}{d.date === selectedDate ? ' · dia selecionado' : ''}</span>
+                  <span>
+                    {diaSemana(d.date)}, {dm(d.date)}
+                    {d.date === selectedDate ? ' · dia selecionado' : ''}
+                    {d.date > hoje ? ' · previsto' : ''}
+                  </span>
                   <span>{fmt(d.total)}</span>
                 </div>
                 {d.itens.map((i, k) => (
@@ -171,7 +159,7 @@ export default function TagsHomeCard({ transactions, tags, selectedDate, hideVal
                       {i.descricao}
                       {i.cartao && <span style={{ fontSize: 11, color: 'var(--cartao)' }}> 💳</span>}
                       {rotuloParcela(i.parcela) && <span style={{ fontSize: 11, color: 'var(--text-muted)' }}> · {rotuloParcela(i.parcela)}</span>}
-                      {i.dataCompra && i.dataCompra !== d.date && <span style={{ fontSize: 11, color: 'var(--text-muted)' }}> compra {dm(i.dataCompra)}</span>}
+                      {i.dataCompra && i.dataCompra !== d.date && <span style={{ fontSize: 11, color: 'var(--text-muted)' }}> · compra {dm(i.dataCompra)}</span>}
                     </span>
                     <span style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{fmt(i.valor)}</span>
                   </div>

@@ -1,7 +1,7 @@
 {
-  "version": "1.6.208",
+  "version": "1.6.209",
   "date": "01/12/2026",
   "notes": [
-    "Home, card \"Gastos por tag\": novo seletor \"Saiu da conta\" | \"Por compra\". O padrão continua \"Saiu da conta\" (fatura do cartão conta quando é paga). Em \"Por compra\", cada gasto conta na data em que você comprou; compras parceladas aparecem no mesmo dia dos meses seguintes, com \"parcela X de Y\". A escolha fica salva no aparelho. O limite da tag só aparece em \"Saiu da conta\" (é a regra do aviso do bot). O bot continua só em \"Saiu da conta\"."
+    "Home, card \"Gastos por tag\" agora segue o card de Orçamento: mês inteiro da data navegada (30/11 = novembro, 01/12 = dezembro), regra \"saiu da conta\" (fatura do cartão conta quando é paga, ou no vencimento enquanto não paga), somando o que já saiu e o que ainda está previsto. Cada tag mostra \"R$ X já saiu · R$ Y previsto\"; o total fecha com o do orçamento (aportes não entram) e o limite da tag compara com o mês inteiro. O seletor \"Saiu da conta | Por compra\" foi retirado (por compra não refletia a fatura que você paga no mês). O detalhe dia a dia cobre o mês todo e marca os dias \"previsto\"."
   ]
 }

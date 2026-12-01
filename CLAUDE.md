@@ -78,7 +78,7 @@ npm run release   # ✅ USAR ESTE — fluxo completo (Git Push + deploy no GitHu
 ## Sistema de Versão
 
 - **Arquivo**: `src/utils/version.js` — exporta `APP_VERSION`, `APP_VERSION_DATE`, `CHANGELOG[]`
-- **Versão atual**: v1.6.208
+- **Versão atual**: v1.6.209
 
 ### Regra de bump
 
@@ -118,9 +118,10 @@ Verificações ocorrem: na abertura, ao ganhar foco e a cada 60 segundos.
 
 ## Estado Atual (atualizar após cada sessão)
 
-**Versão**: v1.6.208 — 01/12/2026
+**Versão**: v1.6.209 — 01/12/2026
 
 **Últimas features**:
+- v1.6.209 — TAGS NA HOME SEGUEM O ORÇAMENTO: `TagsHomeCard` usa o MÊS INTEIRO da data navegada (`periodoTags(data,'mes')`) com `expandGastos` (saiu da conta), igual ao `BudgetSummaryCard`; cada tag mostra "já saiu · previsto" (`saiuEPrevistoPorTag`, `date > hoje` = previsto, mesma divisão do orçamento); total fecha com o do orçamento (aporte fora); limite da tag compara com o mês inteiro. Seletor "Saiu da conta | Por compra" REMOVIDO do card (`eventosDaVisao`/`VISOES_TAG`/`visaoValida` seguem em `tagsHome.js`, sem uso na Home); acumulado/dia/7 dias também continuam no código. Bot `/tags` não alterado
 - v1.6.208 — TAGS NA HOME: SELETOR "Saiu da conta" | "Por compra" no `TagsHomeCard` (`VISOES_TAG`, `visaoValida`, `eventosDaVisao`, `rotuloParcela` em `tagsHome.js`; escolha em `localStorage` `matoba:tagsHomeVisao`, padrão "conta"). "Por compra" usa `expandDespesas` (compra na data da compra; parcela k na data da compra + (k-1) meses, mesmo dia; texto "parcela X de Y"); sem barra de limite nessa visão (o limite e o N27 do bot são por "saiu da conta"). O modal fecha ao trocar de visão (`ref` inclui a visão). Bot (`/tags`) NÃO alterado: segue só "saiu da conta" — decidir depois de analisar a mudança
 - v1.6.207 — Card de tags da Home SÓ com o ACUMULADO DO MÊS ATÉ A DATA navegada (`periodoTags(data, "acumulado")` = dia 1º → data); seletor Dia / 7 dias / Mês retirado a pedido (os modos continuam em `tagsHome.js` para um seletor futuro, mas a Home só usa "acumulado"); o limite da tag compara com o acumulado até a data; 5 maiores + "Ver todas"
 - v1.6.206 — TAGS NA HOME: card `home/TagsHomeCard.jsx` ("Gastos por tag", abaixo do orçamento) com seletor Dia / 7 dias / Mês seguindo a data navegada (`src/utils/tagsHome.js`: `periodoTags`, `gastoNoDia`, `porDiaDaTag`, `MODOS_TAG`); ranking = `computeTagStats(expandGastos(...))` (Sem tag por último, aporte fora), limite da tag só no modo Mês (`limitesDoMes`), 5 maiores + "Ver todas", detalhe dia a dia em modal (fecha se o período mudar). `BudgetSummaryCard` recebe `tags` e mostra as 3 principais tags por categoria (`computeTagStats(...).catTags`) e a tag em cada item do detalhe. Também: `NotificationSettings.computeSpent` e os textos do Painel/TransactionForm passaram para a regra "saiu da conta" (`expandGastos`)

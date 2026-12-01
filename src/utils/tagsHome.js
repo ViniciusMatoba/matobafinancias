@@ -54,6 +54,26 @@ export function rotuloParcela(parcela) {
   return m ? `parcela ${m[1]} de ${m[2]}` : '';
 }
 
+/**
+ * Quanto de cada tag JÁ SAIU (data <= hoje) e quanto ainda é PREVISTO (data > hoje): { [tagId | SEM_TAG]: { saiu, previsto } }.
+ * Mesma divisão do "Previsto" do card de orçamento (`ev.date > hoje`). Aporte fica de fora.
+ */
+export function saiuEPrevistoPorTag(eventos, hojeIso, tags) {
+  const out = {};
+  for (const e of eventos || []) {
+    if (e.tipo === 'investimento') continue;
+    const k = chaveDaTag(e, tags);
+    const g = out[k] || (out[k] = { saiu: 0, previsto: 0 });
+    const v = Number(e.valor) || 0;
+    if (e.date > hojeIso) g.previsto += v; else g.saiu += v;
+  }
+  for (const g of Object.values(out)) {
+    g.saiu = Math.round(g.saiu * 100) / 100;
+    g.previsto = Math.round(g.previsto * 100) / 100;
+  }
+  return out;
+}
+
 /** Chave da tag de um evento: a tag, ou SEM_TAG quando não tem ou foi apagada (id órfão). */
 export function chaveDaTag(evento, tags) {
   return tagsById(tags)[evento.tag] ? evento.tag : SEM_TAG;
