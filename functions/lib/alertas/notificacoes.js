@@ -7,6 +7,7 @@ const { fraseCobertura, linhasSaldoConta, textoResumoPeriodo } = require('../uti
 const { reservaDaCaixinhaBot } = require('../motor/caixinha');
 const { linhaProjecaoReserva, projecaoReservaBot, ritmoDaReservaBot } = require('../motor/reservaRitmo');
 const { CATEGORY_ORDER, collectMonthExpenses, computeSpentByCategory, expandDespesasBot, getTopExpensesForCategory } = require('../motor/competencia');
+const { expandGastosBot } = require('../motor/gastos');
 const { SOBRA_MINIMA_BOT, calcSobraSeguraBot } = require('../motor/sobra');
 const { addOneMonthClamped, dateStrFromDate, getNowBrasilia } = require('../util/datas');
 const { barra, formatBRL, mdEscape } = require('../util/formato');
@@ -269,9 +270,8 @@ function checkNotifications(cards, transactions, config, prefs, goals = [], wall
       const lastDay9 = new Date(y9, m9, 0).getDate();
       const toStr = `${currentMonth}-${String(lastDay9).padStart(2, '0')}`;
 
-      // Gastos do mês por competência: compra à vista na data da compra, parcela mês a mês
-      // (não depende de quando a fatura vence nem de qual ciclo está aberto)
-      const totalGasto = expandDespesasBot(transactions, fromStr, toStr)
+      // Gastos do mês = o que SAIU DA CONTA no mês (fatura na data do pagamento/vencimento)
+      const totalGasto = expandGastosBot(transactions, fromStr, toStr)
         .reduce((sum, e) => sum + e.valor, 0);
 
       const pct = (totalGasto / rendaMensal) * 100;
@@ -410,8 +410,8 @@ function checkNotifications(cards, transactions, config, prefs, goals = [], wall
       const [y, m] = targetMonth.split('-').map(Number);
       const lastDay = new Date(y, m, 0).getDate();
       const toStr = `${targetMonth}-${String(lastDay).padStart(2, '0')}`;
-      // Por competência: o gasto conta no mês em que aconteceu (compra à vista / parcela), não no da fatura
-      return expandDespesasBot(transactions, fromStr, toStr).reduce((sum, e) => sum + e.valor, 0);
+      // O gasto conta no mês em que SAIU DA CONTA (fatura na data do pagamento/vencimento)
+      return expandGastosBot(transactions, fromStr, toStr).reduce((sum, e) => sum + e.valor, 0);
     };
 
     const spentPassado = calcGastoMes(mesPassadoStr);
@@ -535,7 +535,7 @@ function checkNotifications(cards, transactions, config, prefs, goals = [], wall
   if (tipos.n19 !== false) {
     const todayS2 = dateStrFromDate(hoje);
     const ago30   = (() => { const d = new Date(hoje); d.setDate(d.getDate() - 30); return dateStrFromDate(d); })();
-    // Gasto do dia = o que aconteceu hoje (compra, parcela do mês, conta). A fatura que vence hoje NÃO
+    // N19 segue por COMPRA (comportamento do dia): gasto do dia = o que aconteceu hoje (compra, parcela do mês, conta). A fatura que vence hoje NÃO
     // conta como gasto de hoje, e aporte de investimento não é gasto.
     const eventos30 = expandDespesasBot(transactions, ago30, todayS2).filter(e => e.tipo !== 'investimento');
     const gastoHoje2 = eventos30.filter(e => e.date === todayS2).reduce((s, e) => s + e.valor, 0);

@@ -112,10 +112,10 @@ describe('N25 — categorias', () => {
     expect(txt(await roda(txs))).toContain('/gastos prazeres')
   })
 
-  it('gasto à vista no cartão conta na data da compra (competência)', async () => {
+  it('compra no cartão conta no mês em que a fatura sai da conta (não na data da compra)', async () => {
     const compraCartao = {
-      id: 'c', tipo: 'cartao', frequencia: 'unico', cartaoId: 'c1', descricao: 'Fatura', dataInicio: '2026-11-10', valor: 1400,
-      itens: [{ descricao: 'Compra', valor: 1400, categoria: 'conforto', dataCompra: '2026-10-05' }],
+      id: 'c', tipo: 'cartao', frequencia: 'unico', cartaoId: 'c1', descricao: 'Fatura', dataInicio: '2026-10-10', valor: 1400,
+      itens: [{ descricao: 'Compra', valor: 1400, categoria: 'conforto', dataCompra: '2026-09-05' }],
     }
     expect(txt(await roda([...historico(1000, 'conforto'), compraCartao]))).toContain('Conforto')
   })

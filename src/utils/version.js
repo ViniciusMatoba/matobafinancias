@@ -1,7 +1,17 @@
-export const APP_VERSION = '1.6.203';
-export const APP_VERSION_DATE = '23/11/2026';
+export const APP_VERSION = '1.6.204';
+export const APP_VERSION_DATE = '01/12/2026';
 
 export const CHANGELOG = [
+  {
+    version: '1.6.204',
+    date: '01/12/2026',
+    changes: [
+      'O "gasto do mês" agora é o que SAIU DA CONTA naquele mês, e não mais as compras feitas no mês. A fatura do cartão conta na data em que foi PAGA (ou no vencimento, enquanto não paga), com cada item na categoria dele; as parcelas seguintes contam em cada fatura futura. Vale no card "Orçamento do mês" da Home, no Painel (categorias, tags, top gastos, evolução e CSV), no fechamento do mês, no aviso de orçamento do formulário e, no Telegram, em /categoria, /meta, /gastos, /tags, /meses, /resumo, /mes e nos alertas de orçamento, de limite por tag e de categoria acima da média.',
+      'Se você pagou um valor diferente da fatura (juros, desconto, pagamento parcial), os itens são ajustados proporcionalmente para as categorias somarem exatamente o que saiu da conta.',
+      'Nova linha "💳 Compras no cartão neste mês" (Home, Painel, /resumo e /mes): mostra quanto você comprou no cartão no mês pela data da compra, que ainda pode estar por pagar e só entra no gasto quando a fatura for paga. No detalhe de cada categoria, os itens do cartão mostram também a data da compra.',
+      'Assinaturas e o alerta de gasto atípico do dia (N19) continuam pela data da compra, porque dependem dela para funcionar.',
+    ],
+  },
   {
     version: '1.6.203',
     date: '23/11/2026',

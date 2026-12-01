@@ -1,6 +1,7 @@
 'use strict';
 
 const { expandRange } = require('./caixa');
+const { expandGastosBot } = require('./gastos');
 const { addMonthsStr } = require('../util/datas');
 const { formatBRL } = require('../util/formato');
 
@@ -119,8 +120,8 @@ function computeSpentByCategory(transactions, currentMonth) {
   const from = `${currentMonth}-01`;
   const to   = `${currentMonth}-${String(new Date(year, mon, 0).getDate()).padStart(2,'0')}`;
 
-  // Por competência: igual à Home do app (à vista na data da compra, parcela mês a mês)
-  for (const e of expandDespesasBot(transactions, from, to)) {
+  // Gasto = o que SAIU DA CONTA no mês (fatura na data do pagamento/vencimento), igual à Home do app
+  for (const e of expandGastosBot(transactions, from, to)) {
     if (e.categoria && e.categoria in totals) totals[e.categoria] += e.valor;
   }
   return totals;
@@ -133,7 +134,7 @@ function getTopExpensesForCategory(transactions, category, currentMonth) {
   const to   = `${currentMonth}-${String(new Date(year, mon, 0).getDate()).padStart(2,'0')}`;
 
   const groups = {};
-  for (const e of expandDespesasBot(transactions, from, to)) {
+  for (const e of expandGastosBot(transactions, from, to)) {
     if (e.categoria !== category) continue;
     const desc = String(e.descricao || '').trim() || e.tipo;
     groups[desc] = (groups[desc] || 0) + e.valor;
@@ -165,7 +166,7 @@ function collectMonthExpenses(transactions, currentMonth, { historical = false }
   const from = `${currentMonth}-01`;
   const to   = `${currentMonth}-${String(new Date(year, mon, 0).getDate()).padStart(2, '0')}`;
 
-  return expandDespesasBot(transactions, from, to, { historical }).map(e => {
+  return expandGastosBot(transactions, from, to, { historical }).map(e => {
     const desc = String(e.descricao || '').trim();
     return {
       date: e.date,

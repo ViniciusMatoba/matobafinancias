@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { ChevronDown, ChevronUp, ChevronRight, Settings, X } from 'lucide-react';
 import { formatBRL, todayStr } from '../../utils/formatters';
 import { expandDespesas } from '../../utils/despesas';
+import { expandGastos } from '../../utils/gastos';
 import { PERCENTUAL_CATEGORIES, CATEGORY_ORDER } from '../../utils/categories';
 
 const DAY_NAMES = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
@@ -40,13 +41,14 @@ export default function BudgetSummaryCard({
   }, [cards]);
 
   // Calcula totais E coleta os itens detalhados por categoria.
-  // Despesas por competência: compra à vista na data da compra, parcela mês a mês a partir dela —
-  // não depende de quando a fatura vence nem de quando é paga.
+  // Gasto do mês = o que SAIU DA CONTA no mês: despesas na própria data e faturas do cartão na data em que foram PAGAS
+  // (ou no vencimento, enquanto não pagas), com cada item na sua categoria. As compras do mês no cartão (pela data da
+  // compra) aparecem à parte, em `comprasCartao`.
   const { totals, details } = useMemo(() => {
     const totals  = Object.fromEntries(CATEGORY_ORDER.map(id => [id, 0]));
     const details = Object.fromEntries(CATEGORY_ORDER.map(id => [id, []]));
 
-    expandDespesas(transactions, from, to).forEach(ev => {
+    expandGastos(transactions, from, to).forEach(ev => {
       const cat = ev.categoria;
       if (!cat || !(cat in totals)) return;
       totals[cat] += ev.valor;
@@ -59,6 +61,7 @@ export default function BudgetSummaryCard({
         source:     ev.tipo,
         cartaoNome: doCartao ? (cardsMap[ev.tx.cartaoId] || ev.tx.descricao || 'Cartão') : undefined,
         parcela:    ev.parcela || undefined,
+        dataCompra: ev.dataCompra || undefined,
         frequencia: doCartao ? undefined : ev.tx.frequencia,
         isFuture:   ev.date > today,
       });
@@ -71,6 +74,12 @@ export default function BudgetSummaryCard({
 
     return { totals, details };
   }, [transactions, from, to, today, cardsMap]);
+
+  // Compras feitas no cartão neste mês (pela data da compra): ainda podem estar por pagar
+  const comprasCartao = useMemo(
+    () => expandDespesas(transactions, from, to).filter(e => e.tipo === 'cartao').reduce((s, e) => s + e.valor, 0),
+    [transactions, from, to]
+  );
 
   const totalBudget = rendaMensal;
   const totalGasto  = Object.values(totals).reduce((s, v) => s + v, 0);
@@ -145,6 +154,12 @@ export default function BudgetSummaryCard({
             borderRadius: 3, transition: 'width 0.5s',
           }} />
         </div>
+
+        {comprasCartao > 0 && (
+          <p style={{ margin: '8px 0 0', fontSize: 11, color: 'var(--text-muted)' }}>
+            💳 Compras no cartão neste mês: {fmtVal(comprasCartao)} — entram no gasto quando a fatura for paga
+          </p>
+        )}
 
         {/* Lista de categorias — cada uma é clicável */}
         {expanded && (
@@ -417,6 +432,11 @@ export default function BudgetSummaryCard({
                           {item.parcela && (
                             <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                               parcela {item.parcela}
+                            </span>
+                          )}
+                          {item.dataCompra && item.dataCompra !== item.date && (
+                            <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+                              compra {item.dataCompra.slice(8, 10)}/{item.dataCompra.slice(5, 7)}
                             </span>
                           )}
                           {!item.cartaoNome && item.frequencia && item.frequencia !== 'unico' && (

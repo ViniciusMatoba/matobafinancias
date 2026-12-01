@@ -4,7 +4,7 @@ import { CLASSES_INVESTIMENTO } from '../../utils/classesInvestimento';
 import { PERCENTUAL_CATEGORIES, CATEGORY_OPTIONS, TIPOS_COM_CATEGORIA, getAutoCategory } from '../../utils/categories';
 import { AlertCircle, History, Trash2, Plus, Pencil } from 'lucide-react';
 import { calcFaturaCard } from '../../utils/projectionCalc';
-import { expandDespesas } from '../../utils/despesas';
+import { expandGastos } from '../../utils/gastos';
 import { addTagToList, tagIdSet, tagsById, isSimilarDesc, normalizeText as normTag } from '../../utils/tags';
 import TagPicker from '../shared/TagPicker';
 import ResgateFields from './ResgateFields';
@@ -452,8 +452,9 @@ export default function TransactionForm({ onSave, onCancel, initial, cards, wall
       };
       const de  = monthRange(addMonths(`${refMonth}-01`, -3).slice(0, 7))[0];
       const ate = monthRange(addMonths(`${refMonth}-01`, 3).slice(0, 7))[1];
-      expandDespesas([rascunho], de, ate)
-        .filter(e => !e.projetada && e.categoria)
+      // o gasto vale no mês em que a fatura SAI da conta (vencimento/pagamento), inclusive as parcelas seguintes
+      expandGastos([rascunho], de, ate)
+        .filter(e => e.categoria)
         .forEach(e => add(e.date.slice(0, 7), e.categoria, e.valor));
     } else {
       const cat = form.categoria || (form.tipo === 'investimento' ? 'liberdade' : null);
@@ -468,7 +469,7 @@ export default function TransactionForm({ onSave, onCancel, initial, cards, wall
     meses.forEach(mes => {
       const [de, ate] = monthRange(mes);
       const noBanco = {};
-      expandDespesas(outros, de, ate).forEach(e => {
+      expandGastos(outros, de, ate).forEach(e => {
         if (e.categoria) noBanco[e.categoria] = (noBanco[e.categoria] || 0) + e.valor;
       });
 

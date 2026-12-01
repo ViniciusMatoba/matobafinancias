@@ -8,7 +8,7 @@ import { useVersionCheck, triggerUpdate } from '../hooks/useVersionCheck';
 import { useToast } from '../components/shared/Toast';
 import { addMonths, todayStr } from '../utils/formatters';
 import { expandOccurrences } from '../utils/projectionCalc';
-import { expandDespesas } from '../utils/despesas';
+import { expandGastos } from '../utils/gastos';
 import { docPagamentoFaturaProjetada } from '../utils/faturaProjetada';
 import { PERCENTUAL_CATEGORIES } from '../utils/categories';
 import { datasDoEscopo, validarNovaData } from '../utils/ocorrencia';
@@ -130,7 +130,8 @@ export function AppProvider({ user, children }) {
     });
     let saidas = 0;
     const catTotals = {};
-    expandDespesas(transactions, from, to).forEach(ev => {
+    // gasto do mês = o que saiu da conta (fatura na data em que foi paga)
+    expandGastos(transactions, from, to).forEach(ev => {
       saidas += ev.valor;
       const cat = ev.categoria || 'outros';
       catTotals[cat] = (catTotals[cat] || 0) + ev.valor;

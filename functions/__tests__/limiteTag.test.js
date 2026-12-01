@@ -5,7 +5,7 @@ import {
   mensagensEnviadas, botModule,
 } from './helpers'
 import { limitesDoMes, computeTagStats } from '../../src/utils/tags'
-import { expandDespesas } from '../../src/utils/despesas'
+import { expandGastos } from '../../src/utils/gastos'
 import { DEFAULT_NOTIFICATION_TIPOS, TIPO_INFO } from '../../src/utils/notificationTypes'
 
 const require = createRequire(import.meta.url)
@@ -87,17 +87,25 @@ describe('N27 — o que conta no gasto da tag', () => {
     expect(roda([inv, saida(900, undefined)], TAGS)).toHaveLength(0)
   })
 
-  it('item de fatura de cartão com a tag conta pela data da compra', () => {
+  it('item de fatura de cartão com a tag conta no mês em que a fatura SAI da conta (não na data da compra)', () => {
     const fatura = {
-      id: 'f', tipo: 'cartao', frequencia: 'unico', cartaoId: 'c1', descricao: 'Fatura', dataInicio: '2026-11-10', valor: 380,
-      itens: [{ descricao: 'Atacadão', valor: 380, categoria: 'custos_fixos', tag: 'mercado', dataCompra: '2026-10-05' }],
+      id: 'f', tipo: 'cartao', frequencia: 'unico', cartaoId: 'c1', descricao: 'Fatura', dataInicio: '2026-10-10', valor: 380,
+      itens: [{ descricao: 'Atacadão', valor: 380, categoria: 'custos_fixos', tag: 'mercado', dataCompra: '2026-09-05' }],
     }
     expect(textos(roda([fatura], TAGS))[0]).toContain('Tag Mercado em 95%')
   })
 
-  it('parcela do mês conta (competência)', () => {
+  it('compra de outubro numa fatura que só vence em novembro ainda não conta em outubro', () => {
     const fatura = {
-      id: 'f', tipo: 'cartao', frequencia: 'unico', cartaoId: 'c1', descricao: 'Fatura', dataInicio: '2026-10-10', valor: 100,
+      id: 'f', tipo: 'cartao', frequencia: 'unico', cartaoId: 'c1', descricao: 'Fatura', dataInicio: '2026-11-10', valor: 380,
+      itens: [{ descricao: 'Atacadão', valor: 380, categoria: 'custos_fixos', tag: 'mercado', dataCompra: '2026-10-05' }],
+    }
+    expect(roda([fatura], TAGS)).toHaveLength(0)
+  })
+
+  it('parcela na fatura do mês conta (a que sai da conta no mês)', () => {
+    const fatura = {
+      id: 'f', tipo: 'cartao', frequencia: 'unico', cartaoId: 'c1', descricao: 'Fatura', dataInicio: '2026-10-10', valor: 350,
       itens: [{ descricao: 'Geladeira', valor: 350, categoria: 'conforto', tag: 'mercado', dataCompra: '2026-08-02', isParcelado: true, parcelaAtual: 3, totalParcelas: 10 }],
     }
     expect(roda([fatura], TAGS)).toHaveLength(1)
@@ -154,7 +162,7 @@ describe('paridade com o Painel: nível do limite (app) × aviso do bot', () => 
           txs.push(saida(pick([30, 90, 150, 220, 300]), tag, { dataInicio: `${mes}-${dia}`, id: `s${i}` }))
         }
       }
-      const app = limitesDoMes(tags, computeTagStats(expandDespesas(txs, '2026-10-01', '2026-10-31'), tags))
+      const app = limitesDoMes(tags, computeTagStats(expandGastos(txs, '2026-10-01', '2026-10-31'), tags))
       const avisos = textos(roda(txs, tags))
       for (const l of app) {
         const doTag = avisos.filter(t => t.includes(`tag ${l.label}`.toLowerCase()) || t.includes(`Tag ${l.label}`) || t.includes(`tag ${l.label} `) || t.includes(`da tag ${l.label}`))

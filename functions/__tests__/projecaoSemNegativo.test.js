@@ -477,3 +477,32 @@ describe('/proximas, /saldofinal e as linhas "hoje" — sem sinal de menos', () 
     expect(nbsp(ultimaMensagem())).toContain('Saldo hoje: *precisa de R$ 500,00*')
   })
 })
+
+describe('/resumo e /mes — gasto = o que saiu da conta; compras no cartão à parte', () => {
+  const fat = {
+    tipo: 'cartao', frequencia: 'unico', cartaoId: 'c1', descricao: 'Fatura', dataInicio: '2026-11-10', valor: 450,
+    itens: [
+      { descricao: 'Mercado', valor: 300, categoria: 'custos_fixos', dataCompra: '2026-10-08' },
+      { descricao: 'Jantar', valor: 150, categoria: 'prazeres', dataCompra: '2026-10-10' },
+    ],
+  }
+  it('compras de outubro numa fatura que vence em novembro: o gasto de outubro não as conta, mas a linha do cartão mostra', async () => {
+    criarUsuario()
+    lancamento('sal', tx('entrada', 1000, '2026-10-01'))
+    lancamento('fat', fat)
+    await enviarAoBot(mensagemTelegram('/resumo'))
+    const t = nbsp(ultimaMensagem())
+    expect(t).toContain('Gastos:   *R$ 0,00*')
+    expect(t).toContain('Compras no cartão no mês: R$ 450,00')
+    expect(t).toContain('o que saiu da conta no mês')
+  })
+  it('fatura paga em outubro (data de pagamento): o gasto de outubro conta, por categoria', async () => {
+    criarUsuario()
+    lancamento('sal', tx('entrada', 1000, '2026-10-01'))
+    lancamento('fat', { ...fat, dataInicio: '2026-10-12', conferido: true })
+    await enviarAoBot(mensagemTelegram('/mes'))
+    const t = nbsp(ultimaMensagem())
+    expect(t).toContain('Gastos:   *R$ 450,00*')
+    expect(t).toContain('Resultado (conta + investido): *R$ 550,00*')
+  })
+})

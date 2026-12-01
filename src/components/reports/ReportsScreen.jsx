@@ -3,6 +3,7 @@ import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, ComposedChart, Bar, 
 import { formatBRL } from '../../utils/formatters';
 import { expandOccurrences } from '../../utils/projectionCalc';
 import { expandDespesas } from '../../utils/despesas';
+import { expandGastos } from '../../utils/gastos';
 import { PERCENTUAL_CATEGORIES, CATEGORY_ORDER } from '../../utils/categories';
 import { TrendingUp, TrendingDown, Calendar, DollarSign, Download, ArrowLeft, Printer, HelpCircle } from 'lucide-react';
 import HelpModal from '../shared/HelpModal';
@@ -101,7 +102,7 @@ export default function ReportsScreen({ transactions, wallets = [], cards = [], 
   // não quando a fatura do cartão é paga. O caixa (periodOccs) continua pela data da fatura/pagamento.
   const periodDespesas = useMemo(() => {
     if (!fromDate || !toDate) return [];
-    return expandDespesas(transactions, fromDate, toDate);
+    return expandGastos(transactions, fromDate, toDate);
   }, [transactions, fromDate, toDate]);
 
   // Resumo Geral: receitas, gastos (quando aconteceram) e o que efetivamente saiu do caixa
@@ -121,16 +122,19 @@ export default function ReportsScreen({ transactions, wallets = [], cards = [], 
 
     // Aporte NÃO é gasto: só move dinheiro da conta para o investimento (continua seu). Fica numa linha própria.
     const gastos = periodDespesas.filter(e => e.tipo !== 'investimento').reduce((s, e) => s + e.valor, 0);
+    // Compras feitas no cartão no período (pela data da compra): entram no gasto quando a fatura é paga
+    const comprasCartao = expandDespesas(transactions, fromDate, toDate).filter(e => e.tipo === 'cartao').reduce((s, e) => s + e.valor, 0);
     const investido = periodDespesas.filter(e => e.tipo === 'investimento').reduce((s, e) => s + e.valor, 0);
 
     return {
       entradas,
       gastos,
+      comprasCartao,
       investido,
       saiuCaixa,
       liquido: entradas - gastos,
     };
-  }, [periodOccs, periodDespesas]);
+  }, [periodOccs, periodDespesas, transactions, fromDate, toDate]);
 
   // Distribuição de Despesas por Categoria (Divisão Percentual)
   const categoryStats = useMemo(() => {
@@ -221,10 +225,10 @@ export default function ReportsScreen({ transactions, wallets = [], cards = [], 
       }));
   }, [categoryStats]);
 
-  // Evolução mensal: últimos 3 meses por categoria (despesas por competência)
+  // Evolução mensal: últimos 3 meses por categoria (o que saiu da conta em cada mês)
   const evolutionData = useMemo(() => {
     const months = [-2, -1, 0].map(getMonthRange);
-    const porMes = months.map(({ from, to }) => expandDespesas(transactions, from, to));
+    const porMes = months.map(({ from, to }) => expandGastos(transactions, from, to));
     return {
       months,
       rows: CATEGORY_ORDER.map(catId => {
@@ -450,6 +454,11 @@ export default function ReportsScreen({ transactions, wallets = [], cards = [], 
                 <p style={{ margin: '4px 0 0', fontSize: 10, color: 'var(--text-muted)' }}>
                   Saiu do caixa: {formatBRL(statsGerais.saiuCaixa)}
                 </p>
+                {statsGerais.comprasCartao > 0 && (
+                  <p style={{ margin: '2px 0 0', fontSize: 10, color: 'var(--cartao)' }}>
+                    💳 Compras no cartão no período: {formatBRL(statsGerais.comprasCartao)}
+                  </p>
+                )}
                 {statsGerais.investido > 0 && (
                   <p style={{ margin: '2px 0 0', fontSize: 10, color: 'var(--investimento)' }}>
                     💰 Investido: {formatBRL(statsGerais.investido)} (não é gasto)

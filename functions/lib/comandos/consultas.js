@@ -4,7 +4,7 @@ const { loadUserData } = require('../infra/dados');
 const { db } = require('../infra/firebase');
 const { APP_URL, sendMessage } = require('../infra/telegram');
 const { calcSaldoSimples, cartaoComFaturaRealNoMes, expandRange, getProximoVencimentoBot } = require('../motor/caixa');
-const { CATEGORY_ORDER, collectMonthExpenses, computeSpentByCategory, getTopExpensesForCategory } = require('../motor/competencia');
+const { CATEGORY_ORDER, collectMonthExpenses, computeSpentByCategory, expandDespesasBot, getTopExpensesForCategory } = require('../motor/competencia');
 const { ehResgateBot, totalInvestidoAteBot } = require('../motor/investido');
 const { linhasSaldoConta, textoResumoMes, textoResumoPeriodo } = require('../util/cobertura');
 const { dateStrFromDate, getNowBrasilia, todayStrBrasilia } = require('../util/datas');
@@ -13,9 +13,15 @@ const { MESES_CURTO, MESES_LONGO, barra, formatBRL, parseBRL } = require('../uti
 /** Gastos do mês por competência SEM os aportes, e o total aportado no mês (aporte só move dinheiro, não é gasto). */
 function gastosEInvestidoDoMes(transactions, mes) {
   const lista = collectMonthExpenses(transactions, mes);
+  // compras do mês no cartão (pela data da compra): ainda podem estar por pagar; entram no gasto quando a fatura é paga
+  const [y, m] = mes.split('-').map(Number);
+  const de = `${mes}-01`;
+  const ate = `${mes}-${String(new Date(y, m, 0).getDate()).padStart(2, '0')}`;
+  const comprasCartao = expandDespesasBot(transactions, de, ate).filter(e => e.tipo === 'cartao').reduce((s, e) => s + e.valor, 0);
   return {
     gastos: lista.filter(e => e.tipo !== 'investimento').reduce((s, e) => s + e.valor, 0),
     investido: lista.filter(e => e.tipo === 'investimento').reduce((s, e) => s + e.valor, 0),
+    comprasCartao,
   };
 }
 
@@ -62,14 +68,14 @@ async function handleResumo(chatId, uid) {
     else                      saidas   += o.valor;
   }
 
-  // Gastos = quando aconteceram (compra/parcela), SEM aportes; Saiu do caixa = quando a fatura/conta foi debitada
-  const { gastos, investido } = gastosEInvestidoDoMes(transactions, month);
+  // Gastos = o que SAIU DA CONTA no mês (fatura na data do pagamento ou do vencimento), SEM aportes
+  const { gastos, investido, comprasCartao } = gastosEInvestidoDoMes(transactions, month);
 
   const nomeMes = now.toLocaleString('pt-BR', { month: 'long', timeZone: 'America/Sao_Paulo' });
   return sendMessage(chatId,
     `📊 *Resumo de ${nomeMes.charAt(0).toUpperCase() + nomeMes.slice(1)}*\n\n` +
-    `${textoResumoMes({ entradas, gastos, investido, saiuCaixa: saidas })}\n` +
-    `_Gastos = quando a compra aconteceu (parcelas mês a mês). Saiu do caixa = quando a conta/fatura foi paga._`
+    `${textoResumoMes({ entradas, gastos, investido, saiuCaixa: saidas, comprasCartao })}\n` +
+    `_Gastos = o que saiu da conta no mês: a fatura do cartão conta na data em que foi paga (ou no vencimento, enquanto não paga)._`
   );
 }
 
@@ -244,13 +250,13 @@ async function handleMes(chatId, uid, args) {
     else                      saidas   += o.valor;
   }
 
-  // Gastos = quando aconteceram (compra/parcela), SEM aportes; Saiu do caixa = quando a fatura/conta foi debitada
-  const { gastos, investido } = gastosEInvestidoDoMes(transactions, mesStr);
+  // Gastos = o que SAIU DA CONTA no mês (fatura na data do pagamento ou do vencimento), SEM aportes
+  const { gastos, investido, comprasCartao } = gastosEInvestidoDoMes(transactions, mesStr);
 
   const nomeMes = MESES_LONGO[month];
 
   let text = `📊 *${nomeMes} ${year}*\n\n`;
-  text += `${textoResumoMes({ entradas, gastos, investido, saiuCaixa: saidas })}\n`;
+  text += `${textoResumoMes({ entradas, gastos, investido, saiuCaixa: saidas, comprasCartao })}\n`;
   text += `_Use /categoria para ver a divisão por categoria._`;
 
   return sendMessage(chatId, text.trim());
