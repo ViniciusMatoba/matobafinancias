@@ -1,7 +1,7 @@
 {
-  "version": "1.6.217",
+  "version": "1.6.218",
   "date": "01/12/2026",
   "notes": [
-    "Aba Investir renomeada para \"Investimentos\" e reorganizada. O progresso da reserva é a primeira coisa da tela. A configuração (tipo de trabalho, meses de reserva, despesas fixas, caixinha da reserva) é preenchida uma vez: depois de salva, a tela mostra só um resumo com o botão \"Editar\" (com \"Cancelar\"). Meses de reserva agora é um campo para digitar (antes era um controle deslizante) e a configuração valida perfil, meses e despesas antes de salvar. \"Total investido\" ganhou o botão \"Editar\", que abre a correção do tipo de cada investimento (Ações, FIIs, Renda Fixa, Caixinha, Outro...; aportes com a mesma descrição mudam juntos). \"Alocação por classe\" agora é separada por tipo: cada classe mostra valor e %, e ao tocar abre o que a compõe (aportes por descrição, resgates e rendimentos). Escolher \"Usar na reserva\" em Suas caixinhas já grava a escolha."
+    "Investimentos → Suas caixinhas: o valor investido como \"Caixinha / resgate imediato\" que não estava ligado a nenhuma caixinha agora aparece na lista (\"ainda não ligado a uma caixinha\") e pode ser vinculado a uma caixinha pelo seletor \"Vincular a uma caixinha…\". Ao vincular à caixinha da reserva, o valor passa a contar no Progresso da reserva (que soma só o que está ligado à caixinha escolhida como reserva), na Home e no bot."
   ]
 }
