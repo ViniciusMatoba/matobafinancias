@@ -1,7 +1,7 @@
 {
-  "version": "1.6.210",
+  "version": "1.6.211",
   "date": "01/12/2026",
   "notes": [
-    "Configurações → \"Verificar duplicidades de fatura\": cada parcela em dobro, pagamento de fatura e fatura repetida agora tem botão \"ver na Projeção\". Ao tocar, a Projeção abre no mês e no dia correspondentes, com o dia já aberto, para você editar (use \"Somente esta\") ou excluir a que sobra. Um aviso na Projeção traz o botão \"Voltar à verificação\"; ao voltar, a verificação roda de novo sozinha e mostra o que ainda falta."
+    "Configurações → Cartões de Crédito: nova seção \"Faturas sem cartão vinculado\" para ligar as faturas da Projeção aos cartões cadastrados, uma a uma e com conferência. Cada linha mostra data, valor e quantidade de itens, sugere o cartão (pelo nome na descrição, ou o único cartão cadastrado) e só grava quando você toca em \"Vincular\". \"ver na Projeção\" abre o mês e o dia da fatura, com o dia aberto, para você conferir os itens; \"Voltar aos cartões\" volta com a seção aberta. Cobre lançamentos de cartão sem cartão (grava cartaoId) e saídas lançadas como \"fatura\" (grava cartaoVinculo, com aviso se o cartão já tem fatura na mesma data). Vincular não muda datas nem valores da Projeção. Substitui a lista antiga, que só tinha o seletor."
   ]
 }
