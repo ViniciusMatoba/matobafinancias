@@ -1,4 +1,5 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
+import { estadoInicialDoFoco } from '../../utils/projecaoFoco';
 import { ArrowDownToLine, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, TrendingUp, TrendingDown, CreditCard, PiggyBank, Zap, ListFilter, Pencil, Trash2, BarChart2, Copy, List, HelpCircle } from 'lucide-react';
 import HelpModal from '../shared/HelpModal';
 import TransactionsScreen from '../transactions/TransactionsScreen';
@@ -48,13 +49,24 @@ function textoOrigem(origem) {
   return ` Origem sugerida: ${partes.join(' + ')}.`;
 }
 
-export default function ProjectionScreen({ transactions, wallets, cards = [], tags = [], goals = [], config = null, onEdit, onClone, onDelete, onPay, onUpdate, onLancarResgate }) {
+export default function ProjectionScreen({ transactions, wallets, cards = [], tags = [], goals = [], config = null, onEdit, onClone, onDelete, onPay, onUpdate, onLancarResgate, foco = null, onVoltarConfig }) {
   const [lancandoResgate, setLancandoResgate] = useState(null);
   const [helpOpen, setHelpOpen] = useState(false);
   const [viewTab, setViewTab] = useState('mensal'); // 'mensal' | 'resumo' | 'anual'
-  const [monthOffset, setMonthOffset] = useState(0);
+  // Abertura vinda da verificação de duplicidades: já no mês da data, com o dia aberto
+  const [inicioFoco] = useState(() => estadoInicialDoFoco(foco, todayStr()));
+  const [monthOffset, setMonthOffset] = useState(inicioFoco ? inicioFoco.monthOffset : 0);
   const [selectedYear, setSelectedYear] = useState(() => new Date().getFullYear());
-  const [expanded, setExpanded] = useState({});
+  const [expanded, setExpanded] = useState(inicioFoco ? inicioFoco.expanded : {});
+  const [avisoFoco, setAvisoFoco] = useState(!!inicioFoco);
+
+  useEffect(() => {
+    if (!inicioFoco) return undefined;
+    const t = setTimeout(() => {
+      try { document.getElementById(`dia-${inicioFoco.date}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch { /* sem rolagem */ }
+    }, 250);
+    return () => clearTimeout(t);
+  }, [inicioFoco]);
   const [isChartMode, setIsChartMode] = useState(false);
   
   const today = todayStr();
@@ -515,6 +527,22 @@ export default function ProjectionScreen({ transactions, wallets, cards = [], ta
                   </span>
                 </div>
 
+                {avisoFoco && inicioFoco && (
+                  <div style={{ marginBottom: 8, padding: '10px 12px', borderRadius: 10, background: 'rgba(245,158,11,0.12)', border: '1px solid rgba(245,158,11,0.4)', fontSize: 12, color: 'var(--text-primary)', lineHeight: 1.5 }}>
+                    🔎 Possível duplicidade em {inicioFoco.date.slice(8, 10)}/{inicioFoco.date.slice(5, 7)}. Abra o dia (já está aberto), toque em editar na fatura repetida e use "Somente esta" para corrigir ou excluir a que sobra.
+                    <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+                      {onVoltarConfig && (
+                        <button type="button" onClick={onVoltarConfig} style={{ padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 600, background: 'var(--primary)', color: '#fff', border: 'none', cursor: 'pointer' }}>
+                          Voltar à verificação
+                        </button>
+                      )}
+                      <button type="button" onClick={() => setAvisoFoco(false)} style={{ padding: '6px 12px', borderRadius: 8, fontSize: 12, background: 'none', color: 'var(--text-secondary)', border: '1px solid var(--border)', cursor: 'pointer' }}>
+                        Fechar aviso
+                      </button>
+                    </div>
+                  </div>
+                )}
+
                 {/* Lista de dias */}
                 {days.map(day => {
                   const isDayToday = day.date === today;
@@ -529,6 +557,7 @@ export default function ProjectionScreen({ transactions, wallets, cards = [], ta
                   return (
                     <div
                       key={day.date}
+                      id={`dia-${day.date}`}
                       style={{
                         marginBottom: 3,
                         border: isDayToday ? '1px solid var(--primary)' : '1px solid var(--border)',

@@ -15,17 +15,18 @@ import TelegramSettings from './TelegramSettings';
 import WebhookSettings from './WebhookSettings';
 import TagSettings from './TagSettings';
 import FaturasDuplicadasSettings from './FaturasDuplicadasSettings';
+import { lerVoltarDuplicidades } from '../../utils/projecaoFoco';
 import { useInstallPrompt } from '../../hooks/useInstallPrompt';
 import { APP_VERSION, CHANGELOG } from '../../utils/version';
 
 
-export default function SettingsScreen({ user, cards, wallets, goals, transactions, config, onSaveConfig, onAddCard, onUpdateCard, onRemoveCard, onAddWallet, onUpdateWallet, onRemoveWallet, onLogout, onResetTour, onUpdateApp, onUpdateTransaction, onUpdateManyTransactions }) {
+export default function SettingsScreen({ user, cards, wallets, goals, transactions, config, onSaveConfig, onAddCard, onUpdateCard, onRemoveCard, onAddWallet, onUpdateWallet, onRemoveWallet, onLogout, onResetTour, onUpdateApp, onUpdateTransaction, onUpdateManyTransactions, onAbrirNaProjecao }) {
   const [helpOpen, setHelpOpen] = useState(false);
   const [budgetOpen, setBudgetOpen] = useState(false);
   const [cardsOpen, setCardsOpen] = useState(false);
   const [walletsOpen, setWalletsOpen] = useState(false);
   const [tagsOpen, setTagsOpen] = useState(false);
-  const [duplicidadesOpen, setDuplicidadesOpen] = useState(false);
+  const [duplicidadesOpen, setDuplicidadesOpen] = useState(() => lerVoltarDuplicidades()); // volta aberta depois de ir à Projeção
   const [notifsOpen, setNotifsOpen] = useState(false);
   const [telegramOpen, setTelegramOpen] = useState(false);
   const [webhookOpen, setWebhookOpen] = useState(false);
@@ -481,6 +482,7 @@ export default function SettingsScreen({ user, cards, wallets, goals, transactio
                 <FaturasDuplicadasSettings
                   transactions={transactions || []}
                   onUpdateMany={onUpdateManyTransactions}
+                  onAbrirNaProjecao={onAbrirNaProjecao}
                 />
               </div>
             </div>

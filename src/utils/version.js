@@ -1,7 +1,14 @@
-export const APP_VERSION = '1.6.209';
+export const APP_VERSION = '1.6.210';
 export const APP_VERSION_DATE = '01/12/2026';
 
 export const CHANGELOG = [
+  {
+    version: '1.6.210',
+    date: '01/12/2026',
+    changes: [
+      'Configurações → "Verificar duplicidades de fatura": cada parcela em dobro, pagamento de fatura e fatura repetida agora tem botão "ver na Projeção". Ao tocar, a Projeção abre no mês e no dia correspondentes, com o dia já aberto, para você editar (use "Somente esta") ou excluir a que sobra. Um aviso na Projeção traz o botão "Voltar à verificação"; ao voltar, a verificação roda de novo sozinha e mostra o que ainda falta.',
+    ],
+  },
   {
     version: '1.6.209',
     date: '01/12/2026',

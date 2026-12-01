@@ -42,6 +42,7 @@ function AppShell({ user, authConfirmed, setAuthConfirmed, login, register, logi
     monthRecapData,
     setView, ToastNode,
     handleNavigate, handleEdit, handleClone,
+    projecaoFoco, abrirNaProjecao,
     handleSave, handleDelete, handleAdjustBalance, handleLancarResgate,
     openPayModal, confirmPayment,
     confirmCartaoEditScope, confirmRecurrenceAction,
@@ -172,6 +173,8 @@ function AppShell({ user, authConfirmed, setAuthConfirmed, login, register, logi
             onPay={openPayModal}
             onUpdate={update}
             onLancarResgate={handleLancarResgate}
+            foco={projecaoFoco}
+            onVoltarConfig={() => setView('settings')}
           />
         )}
         {view === 'reports' && (
@@ -216,6 +219,7 @@ function AppShell({ user, authConfirmed, setAuthConfirmed, login, register, logi
             onUpdateApp={handleUpdate}
             onUpdateTransaction={update}
             onUpdateManyTransactions={updateMany}
+            onAbrirNaProjecao={abrirNaProjecao}
           />
         )}
 

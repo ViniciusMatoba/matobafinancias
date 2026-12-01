@@ -176,9 +176,18 @@ export function AppProvider({ user, children }) {
     showToast('🏆 Tour guiado concluído! Aproveite o app.');
   };
 
+  // Foco da Projeção: data que a tela deve abrir (vem da verificação de duplicidades). Qualquer navegação normal limpa.
+  const [projecaoFoco, setProjecaoFoco] = useState(null);
+
   const handleNavigate = useCallback((dest) => {
     if (dest === 'add') { setEditing(null); setFormOpen(true); return; }
+    setProjecaoFoco(null);
     setView(dest);
+  }, []);
+
+  const abrirNaProjecao = useCallback((date) => {
+    setProjecaoFoco({ date, n: Date.now() });
+    setView('projection');
   }, []);
 
   const handleEdit = useCallback((tx, occDate) => {
@@ -520,6 +529,7 @@ export function AppProvider({ user, children }) {
     showToast, ToastNode,
     // handlers
     handleNavigate, handleEdit, handleClone,
+    projecaoFoco, abrirNaProjecao,
     handleSave, handleDelete, handleAdjustBalance,
     handleLancarResgate,
     openPayModal, confirmPayment,
