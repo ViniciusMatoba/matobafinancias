@@ -1,7 +1,7 @@
 {
-  "version": "1.6.209",
+  "version": "1.6.210",
   "date": "01/12/2026",
   "notes": [
-    "Home, card \"Gastos por tag\" agora segue o card de Orçamento: mês inteiro da data navegada (30/11 = novembro, 01/12 = dezembro), regra \"saiu da conta\" (fatura do cartão conta quando é paga, ou no vencimento enquanto não paga), somando o que já saiu e o que ainda está previsto. Cada tag mostra \"R$ X já saiu · R$ Y previsto\"; o total fecha com o do orçamento (aportes não entram) e o limite da tag compara com o mês inteiro. O seletor \"Saiu da conta | Por compra\" foi retirado (por compra não refletia a fatura que você paga no mês). O detalhe dia a dia cobre o mês todo e marca os dias \"previsto\"."
+    "Configurações → \"Verificar duplicidades de fatura\": cada parcela em dobro, pagamento de fatura e fatura repetida agora tem botão \"ver na Projeção\". Ao tocar, a Projeção abre no mês e no dia correspondentes, com o dia já aberto, para você editar (use \"Somente esta\") ou excluir a que sobra. Um aviso na Projeção traz o botão \"Voltar à verificação\"; ao voltar, a verificação roda de novo sozinha e mostra o que ainda falta."
   ]
 }
