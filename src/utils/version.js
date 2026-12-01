@@ -1,7 +1,14 @@
-export const APP_VERSION = '1.6.206';
+export const APP_VERSION = '1.6.207';
 export const APP_VERSION_DATE = '01/12/2026';
 
 export const CHANGELOG = [
+  {
+    version: '1.6.207',
+    date: '01/12/2026',
+    changes: [
+      'Home, card "Gastos por tag": por enquanto mostra só o acumulado do mês até a data navegada (do dia 1º até a data). O seletor Dia / 7 dias / Mês foi retirado. Ao mudar a data, o ranking, o "no dia +R$ X", o limite da tag ("gasto até a data de R$ Y") e o detalhe dia a dia acompanham. Continua mostrando as 5 maiores tags, com "Ver todas as tags".',
+    ],
+  },
   {
     version: '1.6.206',
     date: '01/12/2026',

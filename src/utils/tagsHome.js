@@ -3,9 +3,11 @@ import { SEM_TAG, tagsById } from './tags';
 
 /**
  * Acompanhamento por tag na Home. O período segue a DATA navegada:
+ *  - 'acumulado' → do dia 1º do mês da data ATÉ a data (o que a Home usa hoje: gasto acumulado do mês naquela data)
  *  - 'dia'   → só o dia selecionado
  *  - '7dias' → os 7 dias até o dia selecionado (inclusive)
- *  - 'mes'   → o mês inteiro da data (como o card "Orçamento do mês")
+ *  - 'mes'   → o mês inteiro da data
+ * Dia, 7 dias e mês inteiro ficam disponíveis para um seletor futuro; por ora a Home só usa 'acumulado'.
  * Os eventos vêm de expandGastos (o que saiu da conta); aporte não entra (não recebe tag).
  */
 export const MODOS_TAG = [
@@ -15,6 +17,7 @@ export const MODOS_TAG = [
 ];
 
 export function periodoTags(dataIso, modo) {
+  if (modo === 'acumulado') return { from: `${String(dataIso).slice(0, 7)}-01`, to: dataIso };
   if (modo === 'dia') return { from: dataIso, to: dataIso };
   if (modo === '7dias') return { from: addDays(dataIso, -6), to: dataIso };
   const [y, m] = String(dataIso).slice(0, 7).split('-').map(Number);

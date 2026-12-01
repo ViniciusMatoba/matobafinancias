@@ -3,7 +3,7 @@ import { X } from 'lucide-react';
 import { formatBRL } from '../../utils/formatters';
 import { expandGastos } from '../../utils/gastos';
 import { computeTagStats, limitesDoMes, SEM_TAG } from '../../utils/tags';
-import { MODOS_TAG, gastoNoDia, periodoTags, porDiaDaTag } from '../../utils/tagsHome';
+import { gastoNoDia, periodoTags, porDiaDaTag } from '../../utils/tagsHome';
 import { mesDoOrcamento, rotuloMesOrcamento } from '../../utils/orcamentoMes';
 
 const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
@@ -17,12 +17,12 @@ const COR_NIVEL = { ok: '#10b981', alerta: '#f59e0b', estourou: '#ef4444' };
 const MAX_LINHAS = 5;
 
 /**
- * "Gastos por tag" na Home: ranking das tags que mais pesaram, seguindo a DATA navegada (dia, 7 dias ou o mês inteiro),
- * com o limite da tag quando existe e o detalhe dia a dia ao tocar. Gasto = o que saiu da conta (mesma regra do orçamento).
+ * "Gastos por tag" na Home: ranking das tags que mais pesaram no ACUMULADO DO MÊS ATÉ a data navegada (do dia 1º até a
+ * data), com o limite da tag quando existe e o detalhe dia a dia ao tocar. Gasto = o que saiu da conta (mesma regra do orçamento).
  */
 export default function TagsHomeCard({ transactions, tags, selectedDate, hideValues = false, onNavigateSettings }) {
   const fmt = (n) => (hideValues ? '•••' : formatBRL(n));
-  const [modo, setModo] = useState('mes');
+  const modo = 'acumulado';
   const [verTodas, setVerTodas] = useState(false);
   const [aberta, setAberta] = useState(null); // { id, ref } — ref = período em que foi aberta (some se a data mudar)
 
@@ -41,9 +41,8 @@ export default function TagsHomeCard({ transactions, tags, selectedDate, hideVal
   const dias = useMemo(() => (abertaId ? porDiaDaTag(eventos, abertaId, tags) : []), [eventos, abertaId, tags]);
   const abertaMeta = abertaId ? stats.list.find(t => t.id === abertaId) : null;
 
-  const rotulo = modo === 'mes'
-    ? rotuloMesOrcamento(mesDoOrcamento(selectedDate))
-    : modo === 'dia' ? dm(selectedDate) : `${dm(from)} a ${dm(to)}`;
+  const rotulo = rotuloMesOrcamento(mesDoOrcamento(selectedDate));
+  const ateTexto = `até ${dm(selectedDate)}`;
 
   const semTagsCriadas = !(tags || []).length;
   const maior = Math.max(...stats.list.map(t => t.value), 1);
@@ -56,21 +55,7 @@ export default function TagsHomeCard({ transactions, tags, selectedDate, hideVal
           <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-primary)' }}>
             🏷️ Gastos por tag{rotulo ? ` — ${rotulo}` : ''}
           </span>
-          <div style={{ display: 'flex', gap: 4 }}>
-            {MODOS_TAG.map(m => (
-              <button
-                key={m.id} type="button" onClick={() => { setModo(m.id); setVerTodas(false); }}
-                style={{
-                  fontSize: 11, fontWeight: 600, padding: '4px 10px', borderRadius: 14, cursor: 'pointer',
-                  border: `1px solid ${modo === m.id ? 'var(--primary)' : 'var(--border)'}`,
-                  background: modo === m.id ? 'var(--primary)' : 'transparent',
-                  color: modo === m.id ? '#fff' : 'var(--text-secondary)',
-                }}
-              >
-                {m.label}
-              </button>
-            ))}
-          </div>
+          <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>acumulado do mês {ateTexto}</span>
         </div>
 
         {semTagsCriadas && stats.list.length === 0 ? (
@@ -85,10 +70,10 @@ export default function TagsHomeCard({ transactions, tags, selectedDate, hideVal
         ) : (
           <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
             {linhas.map(t => {
-              const lim = modo === 'mes' ? limites[t.id] : null;
+              const lim = limites[t.id] || null;
               const cor = lim ? COR_NIVEL[lim.nivel] : t.cor;
               const largura = lim ? Math.min(lim.pct, 100) : (t.value / maior) * 100;
-              const noDia = modo !== 'dia' ? doDia[t.id] : 0;
+              const noDia = doDia[t.id] || 0;
               return (
                 <button
                   key={t.id} type="button" onClick={() => setAberta({ id: t.id, ref })}
@@ -149,7 +134,7 @@ export default function TagsHomeCard({ transactions, tags, selectedDate, hideVal
               </button>
             </div>
             <p style={{ margin: '0 0 14px', fontSize: 12, color: 'var(--text-secondary)' }}>
-              {fmt(abertaMeta.value)} em {rotulo} · dia a dia
+              {fmt(abertaMeta.value)} em {rotulo} {ateTexto} · dia a dia
             </p>
             {dias.map(d => (
               <div key={d.date} style={{ marginBottom: 12, opacity: d.date === selectedDate ? 1 : 0.92 }}>

@@ -11,6 +11,12 @@ const TAGS = [
 const tx = (id, valor, dataInicio, extra = {}) => ({ id, tipo: 'saida', frequencia: 'unico', dataInicio, valor, descricao: id, categoria: 'custos_fixos', ...extra })
 
 describe('periodoTags', () => {
+  it('acumulado (o que a Home usa): do dia 1º do mês da data até a data', () => {
+    expect(periodoTags('2026-12-15', 'acumulado')).toEqual({ from: '2026-12-01', to: '2026-12-15' })
+    expect(periodoTags('2026-12-01', 'acumulado')).toEqual({ from: '2026-12-01', to: '2026-12-01' })
+    expect(periodoTags('2026-11-30', 'acumulado')).toEqual({ from: '2026-11-01', to: '2026-11-30' })
+  })
+
   it('dia: só a data', () => {
     expect(periodoTags('2026-12-01', 'dia')).toEqual({ from: '2026-12-01', to: '2026-12-01' })
   })
@@ -66,6 +72,17 @@ describe('ranking e dia a dia', () => {
     expect(dias[0].total).toBe(120)
     expect(dias[0].itens.map(i => i.descricao).sort()).toEqual(['d', 'e'])
     expect(porDiaDaTag(eventos, 'mercado', TAGS).flatMap(d => d.itens).some(i => i.descricao === 'aporte')).toBe(false)
+  })
+
+  it('acumulado até a data: gasto depois da data não entra, e o limite compara com o acumulado', () => {
+    const depois = [...lista, tx('f', 120, '2026-12-20', { tag: 'mercado' })]
+    const { from, to } = periodoTags('2026-12-10', 'acumulado')
+    const ev = expandGastos(depois, from, to)
+    const stats = computeTagStats(ev, TAGS)
+    expect(stats.list.find(t => t.id === 'mercado').value).toBe(200) // os 120 de 20/12 ainda não aconteceram em 10/12
+    expect(limitesDoMes(TAGS, stats)[0]).toMatchObject({ gasto: 200, limite: 400 })
+    const ate20 = computeTagStats(expandGastos(depois, ...Object.values(periodoTags('2026-12-20', 'acumulado'))), TAGS)
+    expect(ate20.list.find(t => t.id === 'mercado').value).toBe(320)
   })
 
   it('o limite da tag é do mês inteiro (mercado: 200 de 400 em dezembro)', () => {
