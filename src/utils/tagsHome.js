@@ -1,5 +1,7 @@
 import { addDays } from './formatters';
 import { SEM_TAG, tagsById } from './tags';
+import { expandGastos } from './gastos';
+import { expandDespesas } from './despesas';
 
 /**
  * Acompanhamento por tag na Home. O período segue a DATA navegada:
@@ -23,6 +25,33 @@ export function periodoTags(dataIso, modo) {
   const [y, m] = String(dataIso).slice(0, 7).split('-').map(Number);
   const mes = String(dataIso).slice(0, 7);
   return { from: `${mes}-01`, to: `${mes}-${String(new Date(y, m, 0).getDate()).padStart(2, '0')}` };
+}
+
+/**
+ * Visões do card de tags na Home:
+ *  - 'conta'  → "Saiu da conta": o gasto conta no dia em que o dinheiro saiu (fatura na data do pagamento/vencimento)
+ *  - 'compra' → "Por compra": o gasto conta na data da compra; parcela k na data da compra + (k-1) meses (mesmo dia)
+ */
+export const VISOES_TAG = [
+  { id: 'conta', label: 'Saiu da conta' },
+  { id: 'compra', label: 'Por compra' },
+];
+
+export function visaoValida(v) {
+  return v === 'compra' ? 'compra' : 'conta';
+}
+
+/** Eventos do período na visão escolhida (visão desconhecida cai em 'conta'). Mesmo formato para as duas. */
+export function eventosDaVisao(transactions, from, to, visao) {
+  return visaoValida(visao) === 'compra'
+    ? expandDespesas(transactions, from, to)
+    : expandGastos(transactions, from, to);
+}
+
+/** '2/5' → 'parcela 2 de 5' (vazio quando não há parcela ou o formato é inesperado). */
+export function rotuloParcela(parcela) {
+  const m = /^(\d+)\/(\d+)$/.exec(String(parcela || ''));
+  return m ? `parcela ${m[1]} de ${m[2]}` : '';
 }
 
 /** Chave da tag de um evento: a tag, ou SEM_TAG quando não tem ou foi apagada (id órfão). */

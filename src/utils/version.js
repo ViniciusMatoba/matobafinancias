@@ -1,7 +1,14 @@
-export const APP_VERSION = '1.6.207';
+export const APP_VERSION = '1.6.208';
 export const APP_VERSION_DATE = '01/12/2026';
 
 export const CHANGELOG = [
+  {
+    version: '1.6.208',
+    date: '01/12/2026',
+    changes: [
+      'Home, card "Gastos por tag": novo seletor "Saiu da conta" | "Por compra". O padrão continua "Saiu da conta" (fatura do cartão conta quando é paga). Em "Por compra", cada gasto conta na data em que você comprou; compras parceladas aparecem no mesmo dia dos meses seguintes, com "parcela X de Y". A escolha fica salva no aparelho. O limite da tag só aparece em "Saiu da conta" (é a regra do aviso do bot). O bot continua só em "Saiu da conta".',
+    ],
+  },
   {
     version: '1.6.207',
     date: '01/12/2026',

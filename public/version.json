@@ -1,7 +1,7 @@
 {
-  "version": "1.6.207",
+  "version": "1.6.208",
   "date": "01/12/2026",
   "notes": [
-    "Home, card \"Gastos por tag\": por enquanto mostra só o acumulado do mês até a data navegada (do dia 1º até a data). O seletor Dia / 7 dias / Mês foi retirado. Ao mudar a data, o ranking, o \"no dia +R$ X\", o limite da tag (\"gasto até a data de R$ Y\") e o detalhe dia a dia acompanham. Continua mostrando as 5 maiores tags, com \"Ver todas as tags\"."
+    "Home, card \"Gastos por tag\": novo seletor \"Saiu da conta\" | \"Por compra\". O padrão continua \"Saiu da conta\" (fatura do cartão conta quando é paga). Em \"Por compra\", cada gasto conta na data em que você comprou; compras parceladas aparecem no mesmo dia dos meses seguintes, com \"parcela X de Y\". A escolha fica salva no aparelho. O limite da tag só aparece em \"Saiu da conta\" (é a regra do aviso do bot). O bot continua só em \"Saiu da conta\"."
   ]
 }

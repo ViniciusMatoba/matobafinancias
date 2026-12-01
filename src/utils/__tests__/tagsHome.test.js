@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { periodoTags, gastoNoDia, porDiaDaTag, chaveDaTag } from '../tagsHome'
+import { periodoTags, gastoNoDia, porDiaDaTag, chaveDaTag, eventosDaVisao, visaoValida, rotuloParcela } from '../tagsHome'
+import { expandDespesas } from '../despesas'
 import { computeTagStats, limitesDoMes, SEM_TAG } from '../tags'
 import { expandGastos } from '../gastos'
 
@@ -27,6 +28,76 @@ describe('periodoTags', () => {
     expect(periodoTags('2026-11-30', 'mes')).toEqual({ from: '2026-11-01', to: '2026-11-30' })
     expect(periodoTags('2026-12-01', 'mes')).toEqual({ from: '2026-12-01', to: '2026-12-31' })
     expect(periodoTags('2028-02-10', 'mes').to).toBe('2028-02-29')
+  })
+})
+
+describe('visão "Por compra" x "Saiu da conta"', () => {
+  const fatura = (itens, extra = {}) => ({
+    id: 'fat', tipo: 'cartao', frequencia: 'unico', cartaoId: 'c1', descricao: 'Fatura', dataInicio: '2026-12-10',
+    valor: itens.reduce((s, i) => s + i.valor, 0), itens, ...extra,
+  })
+  const datas = (ev) => ev.map(e => [e.date, e.valor, e.parcela])
+
+  it('visão desconhecida cai em "conta"', () => {
+    expect(visaoValida('compra')).toBe('compra')
+    expect(visaoValida('conta')).toBe('conta')
+    expect(visaoValida(null)).toBe('conta')
+    expect(visaoValida('xyz')).toBe('conta')
+  })
+
+  it('compra à vista no cartão: por compra no dia da compra; saiu da conta no vencimento/pagamento', () => {
+    const f = fatura([{ descricao: 'Padaria', valor: 100, categoria: 'prazeres', tag: 'mercado', dataCompra: '2026-11-25' }])
+    expect(datas(eventosDaVisao([f], '2026-11-01', '2026-12-31', 'compra'))).toEqual([['2026-11-25', 100, null]])
+    expect(datas(eventosDaVisao([f], '2026-11-01', '2026-12-31', 'conta'))).toEqual([['2026-12-10', 100, null]])
+  })
+
+  it('parcelado: cada parcela no mesmo dia dos meses seguintes, com X de Y', () => {
+    const f = fatura([{ descricao: 'TV', valor: 100, categoria: 'prazeres', tag: 'mercado', dataCompra: '2026-11-25', isParcelado: true, parcelaAtual: 1, totalParcelas: 3 }])
+    const ev = eventosDaVisao([f], '2026-11-01', '2027-03-31', 'compra')
+    expect(datas(ev)).toEqual([['2026-11-25', 100, '1/3'], ['2026-12-25', 100, '2/3'], ['2027-01-25', 100, '3/3']])
+    expect(rotuloParcela(ev[1].parcela)).toBe('parcela 2 de 3')
+  })
+
+  it('acumulado até a data: parcela futura não entra antes do dia', () => {
+    const f = fatura([{ descricao: 'TV', valor: 100, tag: 'mercado', dataCompra: '2026-11-25', isParcelado: true, parcelaAtual: 1, totalParcelas: 3 }])
+    const { from, to } = periodoTags('2026-12-24', 'acumulado')
+    expect(eventosDaVisao([f], from, to, 'compra')).toHaveLength(0) // 1/3 foi em novembro, 2/3 só em 25/12
+    const p = periodoTags('2026-12-25', 'acumulado')
+    expect(datas(eventosDaVisao([f], p.from, p.to, 'compra'))).toEqual([['2026-12-25', 100, '2/3']])
+  })
+
+  it('despesa sem cartão é igual nas duas visões; aporte nunca entra no ranking', () => {
+    const lista = [
+      tx('a', 200, '2026-12-01', { tag: 'mercado' }),
+      tx('b', 150, '2026-12-03', { tag: 'transporte' }),
+      { id: 'ap', tipo: 'investimento', frequencia: 'unico', dataInicio: '2026-12-02', valor: 900, descricao: 'aporte', tag: 'mercado' },
+    ]
+    const a = computeTagStats(eventosDaVisao(lista, '2026-12-01', '2026-12-31', 'conta'), TAGS)
+    const b = computeTagStats(eventosDaVisao(lista, '2026-12-01', '2026-12-31', 'compra'), TAGS)
+    expect(b.list.map(t => [t.id, t.value])).toEqual(a.list.map(t => [t.id, t.value]))
+    expect(b.total).toBe(350)
+  })
+
+  it('item sem data da compra cai na data da fatura; tag apagada vira "Sem tag"', () => {
+    const f = fatura([{ descricao: 'Algo', valor: 60, tag: 'apagada' }])
+    const ev = eventosDaVisao([f], '2026-12-01', '2026-12-31', 'compra')
+    expect(datas(ev)).toEqual([['2026-12-10', 60, null]])
+    expect(computeTagStats(ev, TAGS).list[0].id).toBe(SEM_TAG)
+  })
+
+  it('o total por compra no mês fecha com a linha "Compras no cartão" do orçamento (mesmo motor)', () => {
+    const f = fatura([
+      { descricao: 'A', valor: 100, tag: 'mercado', dataCompra: '2026-12-02' },
+      { descricao: 'TV', valor: 50, tag: 'mercado', dataCompra: '2026-12-05', isParcelado: true, parcelaAtual: 1, totalParcelas: 2 },
+    ], { dataInicio: '2027-01-10' })
+    const ev = eventosDaVisao([f], '2026-12-01', '2026-12-31', 'compra')
+    expect(ev.reduce((s, e) => s + e.valor, 0)).toBe(expandDespesas([f], '2026-12-01', '2026-12-31').reduce((s, e) => s + e.valor, 0))
+  })
+
+  it('rotuloParcela: formato inesperado devolve vazio', () => {
+    expect(rotuloParcela('2/5')).toBe('parcela 2 de 5')
+    expect(rotuloParcela(null)).toBe('')
+    expect(rotuloParcela('abc')).toBe('')
   })
 })
 
