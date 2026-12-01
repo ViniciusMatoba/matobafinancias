@@ -6,11 +6,12 @@ import { CLASSES_INVESTIMENTO, CLASSE_POR_ID, agruparAportes, atualizacoesDeClas
  * Reclassifica os aportes já lançados por descrição: um seletor por grupo grava a classe em todos os aportes do grupo
  * (Ações, FIIs, Caixinha / resgate imediato etc.). Só toca no campo `classeInvestimento`.
  */
-export default function AportesClassifier({ transactions, onUpdateMany }) {
+export default function AportesClassifier({ transactions, onUpdateMany, embutido = false }) {
   const hoje = todayStr();
-  const [soSemClasse, setSoSemClasse] = useState(true);
+  const [soSemClasse, setSoSemClasse] = useState(!embutido);
   const [salvando, setSalvando] = useState(null);
-  const [aberto, setAberto] = useState(false);
+  const [abertoLocal, setAberto] = useState(false);
+  const aberto = embutido || abertoLocal; // embutido: usado dentro de outro card, sempre aberto e sem cabeçalho
 
   const todos = useMemo(() => agruparAportes(transactions, hoje), [transactions, hoje]);
   const grupos = useMemo(() => agruparAportes(transactions, hoje, { soSemClasse }), [transactions, hoje, soSemClasse]);
@@ -26,19 +27,21 @@ export default function AportesClassifier({ transactions, onUpdateMany }) {
   const valorAtual = (g) => (g.classes.length === 1 ? g.classes[0] : 'misto');
 
   return (
-    <div style={{ background: 'var(--bg-surface)', borderRadius: 16, padding: 16, border: '1px solid var(--border)' }}>
-      <button
-        onClick={() => setAberto(a => !a)}
-        style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: 'var(--text-primary)' }}
-      >
-        <span style={{ fontSize: 13, fontWeight: 700 }}>Classificar meus aportes</span>
-        <span style={{ fontSize: 11, color: semClasse > 0 ? '#f59e0b' : 'var(--text-muted)' }}>
-          {semClasse > 0 ? `${semClasse} grupo(s) sem classe` : 'tudo classificado'} {aberto ? '▲' : '▼'}
-        </span>
-      </button>
+    <div style={embutido ? undefined : { background: 'var(--bg-surface)', borderRadius: 16, padding: 16, border: '1px solid var(--border)' }}>
+      {!embutido && (
+        <button
+          onClick={() => setAberto(a => !a)}
+          style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: 'var(--text-primary)' }}
+        >
+          <span style={{ fontSize: 13, fontWeight: 700 }}>Classificar meus aportes</span>
+          <span style={{ fontSize: 11, color: semClasse > 0 ? '#f59e0b' : 'var(--text-muted)' }}>
+            {semClasse > 0 ? `${semClasse} grupo(s) sem classe` : 'tudo classificado'} {aberto ? '▲' : '▼'}
+          </span>
+        </button>
+      )}
 
       {aberto && (
-        <div style={{ marginTop: 12 }}>
+        <div style={{ marginTop: embutido ? 0 : 12 }}>
           <p style={{ margin: '0 0 10px', fontSize: 11, color: 'var(--text-muted)', lineHeight: 1.5 }}>
             Aportes com a mesma descrição ficam juntos: escolher a classe grava em todos eles. Use "Caixinha / resgate imediato" para o que você pode resgatar na hora.
           </p>

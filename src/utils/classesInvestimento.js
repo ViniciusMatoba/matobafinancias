@@ -78,6 +78,38 @@ export function investidoPorOrigem(transactions, ate, reservaGoalId = null) {
 }
 
 /**
+ * O que compõe cada origem (reserva/classe) até a data, por descrição: { [origem]: [{ chave, descricao, total, quantidade }] }.
+ * Aportes somam, resgates subtraem e os ajustes de valor (rendimento) entram numa linha própria, então a soma das
+ * linhas de uma origem é igual a `investidoPorOrigem`. Ordenado pelo valor, maior primeiro; linhas zeradas saem.
+ */
+export function itensPorOrigem(transactions, ate, reservaGoalId = null) {
+  const porOrigem = {};
+  const somar = (id, chave, descricao, valor, qtd = 1) => {
+    const m = (porOrigem[id] = porOrigem[id] || new Map());
+    const g = m.get(chave) || { chave, descricao, total: 0, quantidade: 0 };
+    g.total += valor; g.quantidade += qtd;
+    m.set(chave, g);
+  };
+  for (const t of transactions || []) {
+    const id = origemDe(t, reservaGoalId);
+    if (ehAjuste(t)) {
+      if (t.dataInicio && t.dataInicio <= ate) somar(id, '__ajuste', 'Rendimentos e ajustes de valor', Number(t.valor) || 0);
+      continue;
+    }
+    const sinal = t.tipo === 'investimento' ? 1 : ehResgate(t) ? -1 : 0;
+    if (!sinal) continue;
+    const soma = expandOccurrences(t, '2020-01-01', ate).reduce((s, o) => s + (Number(o.valor) || 0), 0);
+    if (soma === 0) continue;
+    somar(id, norm(t.descricao) || '(sem descrição)', t.descricao || '(sem descrição)', sinal * soma);
+  }
+  const saida = {};
+  for (const [id, m] of Object.entries(porOrigem)) {
+    saida[id] = [...m.values()].filter(g => Math.abs(g.total) > 0.004).sort((a, b) => b.total - a.total);
+  }
+  return saida;
+}
+
+/**
  * Tira `valor` das origens na ordem de resgate (altera `buckets`). Devolve [{ id, valor, liquidez }].
  * O que não couber nas origens conhecidas (saldo inconsistente) vai para 'outro'.
  */

@@ -1,7 +1,14 @@
-export const APP_VERSION = '1.6.216';
+export const APP_VERSION = '1.6.217';
 export const APP_VERSION_DATE = '01/12/2026';
 
 export const CHANGELOG = [
+  {
+    version: '1.6.217',
+    date: '01/12/2026',
+    changes: [
+      'Aba Investir renomeada para "Investimentos" e reorganizada. O progresso da reserva é a primeira coisa da tela. A configuração (tipo de trabalho, meses de reserva, despesas fixas, caixinha da reserva) é preenchida uma vez: depois de salva, a tela mostra só um resumo com o botão "Editar" (com "Cancelar"). Meses de reserva agora é um campo para digitar (antes era um controle deslizante) e a configuração valida perfil, meses e despesas antes de salvar. "Total investido" ganhou o botão "Editar", que abre a correção do tipo de cada investimento (Ações, FIIs, Renda Fixa, Caixinha, Outro...; aportes com a mesma descrição mudam juntos). "Alocação por classe" agora é separada por tipo: cada classe mostra valor e %, e ao tocar abre o que a compõe (aportes por descrição, resgates e rendimentos). Escolher "Usar na reserva" em Suas caixinhas já grava a escolha.',
+    ],
+  },
   {
     version: '1.6.216',
     date: '01/12/2026',

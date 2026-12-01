@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { ShieldCheck, TrendingUp, Info, Check, AlertTriangle } from 'lucide-react';
 import { formatBRL } from '../../utils/formatters';
 import { totalInvestidoAte } from '../../utils/investido';
-import { CLASSE_POR_ID, investidoPorOrigem, rotuloOrigem } from '../../utils/classesInvestimento';
+import { CLASSE_POR_ID, investidoPorOrigem, itensPorOrigem, rotuloOrigem } from '../../utils/classesInvestimento';
 import AportesClassifier from './AportesClassifier';
 import InvestidoCard from './InvestidoCard';
 import CaixinhasManager from './CaixinhasManager';
@@ -70,7 +70,6 @@ export default function InvestimentosScreen({ transactions, wallets, goals, conf
   const [mesesMeta,     setMesesMeta]    = useState(inv.mesesMeta     || 0);
   const [despesasMens,  setDespesasMens] = useState(inv.despesasMens  || 0);
   const [reservaGoalId, setReservaGoalId]= useState(inv.reservaGoalId || '');
-  const [saved, setSaved]                = useState(false);
 
   // ── Sugestão automática de despesas fixas mensais ────────────────────────────
   const despesasSugeridas = useMemo(() => {
@@ -137,39 +136,50 @@ export default function InvestimentosScreen({ transactions, wallets, goals, conf
     return { total, segments };
   }, [transactions, today, reservaGoalId]);
 
+  // Configuração feita uma vez: depois de salva, a tela só mostra um resumo com "Editar"
+  const configurado = !!(inv.perfil && inv.mesesMeta > 0 && inv.despesasMens > 0);
+  const [editandoConfig, setEditandoConfig] = useState(!configurado);
+  const [erroConfig, setErroConfig] = useState('');
+  const [aberto, setAberto] = useState(null); // 'classificar' | null — editor de classificação dentro de "Total investido"
+  const [classeAberta, setClasseAberta] = useState(null);
+
   const handleSave = () => {
     const despVal = despesasMens || despesasSugeridas;
+    const meses = mesesMeta || (perfilObj?.rec || 0);
+    if (!perfil) { setErroConfig('Escolha o tipo de trabalho.'); return; }
+    if (!(meses >= 1)) { setErroConfig('Informe quantos meses de reserva você quer (1 ou mais).'); return; }
+    if (!(despVal > 0)) { setErroConfig('Informe suas despesas fixas mensais.'); return; }
+    setErroConfig('');
     onSaveConfig({
       investimentos: {
         ...inv,
         perfil,
-        mesesMeta: mesesMeta || (perfilObj?.rec || 0),
+        mesesMeta: meses,
         despesasMens: despVal,
         reservaGoalId,
       }
     });
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2000);
+    setEditandoConfig(false);
+  };
+
+  const cancelarEdicao = () => {
+    setPerfil(inv.perfil || ''); setMesesMeta(inv.mesesMeta || 0);
+    setDespesasMens(inv.despesasMens || 0); setReservaGoalId(inv.reservaGoalId || '');
+    setErroConfig(''); setEditandoConfig(false);
+  };
+
+  // Escolher a caixinha da reserva em "Suas caixinhas" já grava (a configuração fica fechada depois de salva)
+  const usarComoReserva = (id) => {
+    setReservaGoalId(id);
+    onSaveConfig({ investimentos: { ...inv, reservaGoalId: id } });
   };
 
   const hasSetup = perfil && (mesesMeta || perfilObj?.rec) && (despesasMens || despesasSugeridas);
 
-  return (
-    <div style={{ flex: 1, overflowY: 'auto', background: 'var(--bg-primary)', paddingBottom: 96 }}>
-      {/* Header */}
-      <div style={{ padding: '20px 20px 0', display: 'flex', alignItems: 'center', gap: 10 }}>
-        <div style={{ width: 38, height: 38, borderRadius: 12, background: 'linear-gradient(135deg,#10b981,#059669)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <TrendingUp size={20} color="#fff" />
-        </div>
-        <div>
-          <h1 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: 'var(--text-primary)' }}>Investimentos</h1>
-          <p style={{ margin: 0, fontSize: 12, color: 'var(--text-muted)' }}>Planejamento e alocação</p>
-        </div>
-      </div>
+  // Alocação: por classe, o que compõe cada uma (aportes por descrição, resgates e rendimentos)
+  const itensDaClasse = useMemo(() => itensPorOrigem(transactions || [], today, reservaGoalId || null), [transactions, today, reservaGoalId]);
 
-      <div style={{ padding: '16px 16px 0', display: 'flex', flexDirection: 'column', gap: 14 }}>
-
-        {/* ── Card: Configuração do perfil ──────────────────────────────────── */}
+  const configCard = (
         <div style={{ background: 'var(--bg-surface)', borderRadius: 16, padding: 16, border: '1px solid var(--border)' }}>
           <p style={{ margin: '0 0 12px', fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>
             <ShieldCheck size={14} style={{ marginRight: 6, verticalAlign: 'middle', color: '#10b981' }} />
@@ -202,17 +212,18 @@ export default function InvestimentosScreen({ transactions, wallets, goals, conf
           {perfilObj && (
             <div style={{ marginBottom: 14 }}>
               <label style={{ fontSize: 12, color: 'var(--text-muted)', display: 'block', marginBottom: 6 }}>
-                Meses de reserva — recomendado: {perfilObj.rec}
+                Meses de reserva — recomendado para o seu perfil: {perfilObj.mesesMin === perfilObj.mesesMax ? perfilObj.rec : `${perfilObj.mesesMin} a ${perfilObj.mesesMax}`}
               </label>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <input type="range" min={perfilObj.mesesMin} max={perfilObj.mesesMax}
-                  value={mesesMeta || perfilObj.rec}
-                  onChange={e => setMesesMeta(Number(e.target.value))}
-                  style={{ flex: 1 }} />
-                <span style={{ fontSize: 16, fontWeight: 700, color: '#10b981', minWidth: 28, textAlign: 'right' }}>
-                  {mesesMeta || perfilObj.rec}
-                </span>
-              </div>
+              <input
+                type="number" min="1" max="120" step="1" inputMode="numeric"
+                value={mesesMeta || ''}
+                placeholder={String(perfilObj.rec)}
+                onChange={e => setMesesMeta(Math.max(0, Math.floor(Number(e.target.value)) || 0))}
+                style={{
+                  width: '100%', padding: '10px 14px', borderRadius: 12, fontSize: 14,
+                  background: 'var(--bg-primary)', border: '1px solid var(--border)',
+                  color: 'var(--text-primary)', boxSizing: 'border-box',
+                }} />
             </div>
           )}
 
@@ -238,13 +249,6 @@ export default function InvestimentosScreen({ transactions, wallets, goals, conf
                 color: 'var(--text-primary)', boxSizing: 'border-box',
               }} />
           </div>
-
-          {/* Caixinhas: criar/editar/excluir + vínculo da reserva */}
-          <CaixinhasManager
-            goals={goals} transactions={transactions} reservaGoalId={reservaGoalId}
-            onAddGoal={onAddGoal} onUpdateGoal={onUpdateGoal} onRemoveGoal={async (id) => { await onRemoveGoal(id); if (id === reservaGoalId) setReservaGoalId(''); }}
-            onUsarComoReserva={setReservaGoalId}
-          />
 
           {/* Caixinha vinculada */}
           {goals?.length > 0 && (
@@ -278,14 +282,45 @@ export default function InvestimentosScreen({ transactions, wallets, goals, conf
             </p>
           </div>
 
-          <button onClick={handleSave} style={{
-            width: '100%', padding: '12px', borderRadius: 12, fontSize: 14, fontWeight: 700,
-            background: saved ? '#10b981' : 'var(--primary)', color: '#fff', border: 'none', cursor: 'pointer',
-            transition: 'background 0.3s',
-          }}>
-            {saved ? '✓ Salvo!' : 'Salvar configuração'}
-          </button>
+          {erroConfig && (
+            <p style={{ margin: '0 0 10px', fontSize: 12, color: 'var(--saida, #ef4444)' }}>{erroConfig}</p>
+          )}
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button onClick={handleSave} style={{
+              flex: 1, padding: '12px', borderRadius: 12, fontSize: 14, fontWeight: 700,
+              background: 'var(--primary)', color: '#fff', border: 'none', cursor: 'pointer',
+            }}>
+              Salvar configuração
+            </button>
+            {configurado && (
+              <button onClick={cancelarEdicao} style={{
+                padding: '12px 16px', borderRadius: 12, fontSize: 14, cursor: 'pointer',
+                background: 'transparent', color: 'var(--text-secondary)', border: '1px solid var(--border)',
+              }}>
+                Cancelar
+              </button>
+            )}
+          </div>
         </div>
+  );
+
+  return (
+    <div style={{ flex: 1, overflowY: 'auto', background: 'var(--bg-primary)', paddingBottom: 96 }}>
+      {/* Header */}
+      <div style={{ padding: '20px 20px 0', display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ width: 38, height: 38, borderRadius: 12, background: 'linear-gradient(135deg,#10b981,#059669)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <TrendingUp size={20} color="#fff" />
+        </div>
+        <div>
+          <h1 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: 'var(--text-primary)' }}>Investimentos</h1>
+          <p style={{ margin: 0, fontSize: 12, color: 'var(--text-muted)' }}>Planejamento e alocação</p>
+        </div>
+      </div>
+
+      <div style={{ padding: '16px 16px 0', display: 'flex', flexDirection: 'column', gap: 14 }}>
+
+        {/* Primeira vez: a configuração vem antes, pois sem ela não há progresso para mostrar */}
+        {!configurado && configCard}
 
         {/* ── Card: Progresso da reserva ──────────────────────────────────────── */}
         {hasSetup && (
@@ -385,49 +420,111 @@ export default function InvestimentosScreen({ transactions, wallets, goals, conf
           </div>
         )}
 
-        {/* ── Card: Total investido ──────────────────────────────────────────── */}
+        {/* Configuração já salva: só um resumo com "Editar" (o formulário abre no mesmo lugar) */}
+        {configurado && (editandoConfig ? configCard : (
+          <div style={{ background: 'var(--bg-surface)', borderRadius: 16, padding: '12px 16px', border: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 10 }}>
+            <ShieldCheck size={16} style={{ color: '#10b981', flexShrink: 0 }} />
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: 'var(--text-primary)' }}>
+                {PERFIS.find(p => p.id === inv.perfil)?.label || 'Perfil'} · {inv.mesesMeta} {inv.mesesMeta === 1 ? 'mês' : 'meses'} de reserva
+              </p>
+              <p style={{ margin: '2px 0 0', fontSize: 11, color: 'var(--text-muted)' }}>
+                Despesas fixas {formatBRL(inv.despesasMens)}/mês{inv.reservaGoalId ? ` · caixinha: ${goals?.find(g => g.id === inv.reservaGoalId)?.nome || '—'}` : ' · sem caixinha vinculada'}
+              </p>
+            </div>
+            <button type="button" onClick={() => setEditandoConfig(true)} style={{ fontSize: 12, fontWeight: 600, padding: '6px 12px', borderRadius: 8, background: 'transparent', color: 'var(--primary)', border: '1px solid var(--primary)', cursor: 'pointer' }}>
+              Editar
+            </button>
+          </div>
+        ))}
+
+        {/* ── Card: Total investido (com edição da classificação) ───────────── */}
         {totalInvestido > 0 && (
           <div style={{ background: 'var(--bg-surface)', borderRadius: 16, padding: 16, border: '1px solid var(--border)' }}>
-            <p style={{ margin: '0 0 10px', fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>
-              <TrendingUp size={14} style={{ marginRight: 6, verticalAlign: 'middle', color: 'var(--investimento)' }} />
-              Total investido
-            </p>
-            <p style={{ margin: 0, fontSize: 26, fontWeight: 800, color: 'var(--investimento)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+              <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>
+                <TrendingUp size={14} style={{ marginRight: 6, verticalAlign: 'middle', color: 'var(--investimento)' }} />
+                Total investido
+              </p>
+              <button type="button" onClick={() => setAberto(a => (a === 'classificar' ? null : 'classificar'))}
+                style={{ fontSize: 12, fontWeight: 600, padding: '6px 12px', borderRadius: 8, background: 'transparent', color: 'var(--primary)', border: '1px solid var(--primary)', cursor: 'pointer' }}>
+                {aberto === 'classificar' ? 'Fechar' : 'Editar'}
+              </button>
+            </div>
+            <p style={{ margin: '8px 0 0', fontSize: 26, fontWeight: 800, color: 'var(--investimento)' }}>
               {formatBRL(totalInvestido)}
             </p>
             <p style={{ margin: '4px 0 0', fontSize: 12, color: 'var(--text-muted)' }}>
               Aportes menos resgates, mais os rendimentos que você atualizou
             </p>
+            {aberto === 'classificar' && (
+              <div style={{ marginTop: 14, paddingTop: 14, borderTop: '1px solid var(--border)' }}>
+                <p style={{ margin: '0 0 10px', fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  Corrija o tipo de cada investimento (Ações, FIIs, Renda Fixa, Caixinha, Outro...). Aportes com a mesma descrição mudam juntos.
+                </p>
+                <AportesClassifier transactions={transactions} onUpdateMany={onUpdateMany} embutido />
+              </div>
+            )}
           </div>
         )}
 
-        {/* ── Card: Alocação por classe ────────────────────────────────────────── */}
+        {/* ── Card: Alocação por classe, separada por tipo de investimento ───── */}
         {alocacaoPorClasse.total > 0 && (
           <div style={{ background: 'var(--bg-surface)', borderRadius: 16, padding: 16, border: '1px solid var(--border)' }}>
             <p style={{ margin: '0 0 14px', fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>
               Alocação por classe
             </p>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
-              <MultiDonut segments={alocacaoPorClasse.segments} size={96} />
-              <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}>
-                {alocacaoPorClasse.segments.map(s => (
-                  <div key={s.classe} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <span style={{ width: 10, height: 10, borderRadius: 3, background: s.cor, flexShrink: 0 }} />
-                    <span style={{ flex: 1, fontSize: 12, color: 'var(--text-secondary)' }}>{s.label}</span>
-                    <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-primary)' }}>{Math.round(s.pct)}%</span>
+            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 14 }}>
+              <MultiDonut segments={alocacaoPorClasse.segments} size={110} />
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {alocacaoPorClasse.segments.map(s => {
+                const aberta = classeAberta === s.classe;
+                const itens = itensDaClasse[s.classe] || [];
+                return (
+                  <div key={s.classe} style={{ borderRadius: 12, background: 'var(--bg-card)', border: '1px solid var(--border)', overflow: 'hidden' }}>
+                    <button type="button" onClick={() => setClasseAberta(aberta ? null : s.classe)}
+                      style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left' }}>
+                      <span style={{ width: 10, height: 10, borderRadius: 3, background: s.cor, flexShrink: 0 }} />
+                      <span style={{ flex: 1, fontSize: 13, fontWeight: 600, color: 'var(--text-primary)' }}>{s.label}</span>
+                      <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{Math.round(s.pct)}%</span>
+                      <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>{formatBRL(s.valor)}</span>
+                      <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>{aberta ? '▲' : '▼'}</span>
+                    </button>
+                    {aberta && (
+                      <div style={{ padding: '0 12px 10px 32px', display: 'flex', flexDirection: 'column', gap: 6 }}>
+                        {itens.length === 0 && <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>Sem detalhes.</span>}
+                        {itens.map(i => (
+                          <div key={i.chave} style={{ display: 'flex', gap: 8, fontSize: 12, color: 'var(--text-secondary)' }}>
+                            <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                              {i.descricao}{i.quantidade > 1 ? ` (${i.quantidade})` : ''}
+                            </span>
+                            <strong style={{ color: i.total >= 0 ? 'var(--text-primary)' : 'var(--saida)' }}>{i.total < 0 ? '−' : ''}{formatBRL(Math.abs(i.total))}</strong>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                ))}
-              </div>
+                );
+              })}
             </div>
             <p style={{ margin: '12px 0 0', fontSize: 11, color: 'var(--text-muted)', textAlign: 'center' }}>
-              Reserva e caixinhas à parte; o restante pela classe informada em cada aporte
+              Toque em um tipo para ver o que compõe. Para trocar o tipo de um investimento, use "Editar" em Total investido.
             </p>
           </div>
         )}
 
         <InvestidoCard transactions={transactions} goals={goals} reservaGoalId={reservaGoalId || null} onAdd={onAdd} onRemove={onRemove} />
 
-        <AportesClassifier transactions={transactions} onUpdateMany={onUpdateMany} />
+        {/* ── Caixinhas: criar, editar, excluir e escolher a da reserva ─────── */}
+        <div style={{ background: 'var(--bg-surface)', borderRadius: 16, padding: 16, border: '1px solid var(--border)' }}>
+          <CaixinhasManager
+            goals={goals} transactions={transactions} reservaGoalId={reservaGoalId}
+            onAddGoal={onAddGoal} onUpdateGoal={onUpdateGoal}
+            onRemoveGoal={async (id) => { await onRemoveGoal(id); if (id === reservaGoalId) usarComoReserva(''); }}
+            onUsarComoReserva={usarComoReserva}
+          />
+        </div>
 
         {/* ── Aviso quando não configurado ─────────────────────────────────── */}
         {!hasSetup && (

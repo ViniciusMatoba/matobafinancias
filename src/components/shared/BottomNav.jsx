@@ -2,7 +2,7 @@ import { Home, PlusCircle, TrendingUp, Settings, Landmark } from 'lucide-react';
 
 const TABS = [
   { id: 'home',          icon: Home,       label: 'Início'   },
-  { id: 'investimentos', icon: Landmark,   label: 'Investir' },
+  { id: 'investimentos', icon: Landmark,   label: 'Investimentos' },
   { id: 'add',           icon: PlusCircle, label: null       },
   { id: 'projection',    icon: TrendingUp, label: 'Projeção' },
   { id: 'settings',      icon: Settings,   label: 'Config'   },
