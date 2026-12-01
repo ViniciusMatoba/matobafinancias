@@ -6,6 +6,7 @@ import { ehResgate, tipoDoTx, totalInvestidoAte } from '../../utils/investido';
 import { PERCENTUAL_CATEGORIES } from '../../utils/categories';
 import { resumoReservaHome } from '../../utils/caixinha';
 import BudgetSummaryCard from './BudgetSummaryCard';
+import { mesDoOrcamento } from '../../utils/orcamentoMes';
 import AdjustBalanceModal from './AdjustBalanceModal';
 import ProximasContasCard from './ProximasContasCard';
 import HelpModal from '../shared/HelpModal';
@@ -491,15 +492,15 @@ export default function HomeScreen({ transactions, cards, wallets, goals, config
         <ProximasContasCard transactions={transactions} wallets={wallets} />
       </div>
 
-      {/* Orçamento por Divisão Percentual — sempre exibe o mês corrente,
-           independente do dia selecionado na navegação diária */}
+      {/* Orçamento por Divisão Percentual — mostra o mês INTEIRO da data selecionada na navegação diária
+           (30/11 → novembro, 01/12 → dezembro) */}
       <div style={{ padding: '16px 20px 0' }}>
         <BudgetSummaryCard
           transactions={transactions}
           cards={cards}
           rendaMensal={config?.rendaMensal || 0}
           budgetPcts={config?.budgetPcts}
-          currentMonth={today.slice(0, 7)}
+          currentMonth={mesDoOrcamento(selectedDate)}
           onNavigateSettings={() => onNavigate('settings')}
           hideValues={!valuesVisible}
         />

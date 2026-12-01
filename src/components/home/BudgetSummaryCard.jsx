@@ -4,6 +4,7 @@ import { formatBRL, todayStr } from '../../utils/formatters';
 import { expandDespesas } from '../../utils/despesas';
 import { expandGastos } from '../../utils/gastos';
 import { PERCENTUAL_CATEGORIES, CATEGORY_ORDER } from '../../utils/categories';
+import { rotuloMesOrcamento } from '../../utils/orcamentoMes';
 
 const DAY_NAMES = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 const SOURCE_LABELS = {
@@ -25,7 +26,10 @@ export default function BudgetSummaryCard({
 }) {
   const fmtVal = (n) => hideValues ? '•••' : formatBRL(n);
   const [expanded,    setExpanded]    = useState(true);
-  const [selectedCat, setSelectedCat] = useState(null); // id da categoria aberta
+  // categoria aberta no detalhe, junto com o mês em que foi aberta: se a data da Home mudar de mês, o detalhe some
+  const [aberta, setAberta] = useState(null); // { id, mes }
+  const selectedCat = aberta && aberta.mes === currentMonth ? aberta.id : null;
+  const setSelectedCat = (id) => setAberta(id ? { id, mes: currentMonth } : null);
 
   const today = todayStr();
   const [year, mon] = currentMonth.split('-').map(Number);
@@ -135,7 +139,7 @@ export default function BudgetSummaryCard({
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <span style={{ fontSize: 16 }}>📊</span>
             <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-primary)' }}>
-              Orçamento do mês
+              {rotuloMesOrcamento(currentMonth) ? `Orçamento de ${rotuloMesOrcamento(currentMonth)}` : 'Orçamento do mês'}
             </span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>

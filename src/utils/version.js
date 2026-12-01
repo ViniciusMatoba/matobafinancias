@@ -1,7 +1,14 @@
-export const APP_VERSION = '1.6.204';
+export const APP_VERSION = '1.6.205';
 export const APP_VERSION_DATE = '01/12/2026';
 
 export const CHANGELOG = [
+  {
+    version: '1.6.205',
+    date: '01/12/2026',
+    changes: [
+      'Home: o card "Orçamento do mês" agora segue a data que você está navegando. Voltar de 01/12 para 30/11 mostra novembro; avançar para uma data futura mostra o mês dela. O card sempre exibe o mês inteiro, e o título passa a trazer o mês ("Orçamento de novembro/2026"). Meses passados mostram o que saiu da conta naquele mês; meses futuros mostram o que já está previsto (marcado como "Previsto"). Se você tinha o detalhe de uma categoria aberto e muda de mês, ele fecha.',
+    ],
+  },
   {
     version: '1.6.204',
     date: '01/12/2026',
