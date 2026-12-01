@@ -4,47 +4,21 @@ import { Bell, BellOff, CheckCircle, XCircle, Play, Loader, RefreshCw, Send } fr
 import { formatBRL, todayStr } from '../../utils/formatters';
 import { PERCENTUAL_CATEGORIES, CATEGORY_ORDER } from '../../utils/categories';
 import { expandOccurrences, buildDailyProjection, calcSaldo, calcFaturaCard } from '../../utils/projectionCalc';
+import { expandGastos } from '../../utils/gastos';
 import { useNotifications } from '../../hooks/useNotifications';
 import { DEFAULT_NOTIFICATION_TIPOS, TIPO_INFO } from '../../utils/notificationTypes';
 
 const DEFAULT_TIPOS = DEFAULT_NOTIFICATION_TIPOS;
 
 // Metadados dos tipos de notificação
-// ─── Cálculo de gasto por categoria (mesmo regime de BudgetSummaryCard) ───────
+// ─── Cálculo de gasto por categoria (mesma regra do BudgetSummaryCard: o que saiu da conta no mês) ───────
 function computeSpent(transactions, currentMonth) {
   const totals = Object.fromEntries(CATEGORY_ORDER.map(id => [id, 0]));
   const [year, mon] = currentMonth.split('-').map(Number);
-  const from     = `${currentMonth}-01`;
-  const lastDay  = new Date(year, mon, 0).getDate();
-  const to       = `${currentMonth}-${String(lastDay).padStart(2, '0')}`;
-
-  transactions.forEach(tx => {
-    // Regime de competência para cartão com itens
-    if (tx.tipo === 'cartao' && tx.itens?.length > 0) {
-      tx.itens.forEach(item => {
-        const cat = item.categoria;
-        if (!cat || totals[cat] === undefined) return;
-        if (item.isParcelado) {
-          const startParc = item.parcelaAtual || 1;
-          const remaining = (item.totalParcelas || 1) - startParc + 1;
-          for (let i = 0; i < remaining; i++) {
-            const [y, m] = item.dataCompra.split('-').map(Number);
-            const pd    = new Date(y, m - 1 + i, 1);
-            const pMonth = `${pd.getFullYear()}-${String(pd.getMonth() + 1).padStart(2, '0')}`;
-            if (pMonth === currentMonth) totals[cat] += Number(item.valor) || 0;
-          }
-        } else {
-          if (item.dataCompra?.startsWith(currentMonth)) totals[cat] += Number(item.valor) || 0;
-        }
-      });
-    } else {
-      // Regime de caixa para demais
-      const occs = expandOccurrences(tx, from, to);
-      if (!occs.length) return;
-      const cat = tx.categoria || (tx.tipo === 'investimento' ? 'liberdade' : null);
-      if (!cat) return;
-      occs.forEach(o => { totals[cat] = (totals[cat] || 0) + o.valor; });
-    }
+  const from = `${currentMonth}-01`;
+  const to   = `${currentMonth}-${String(new Date(year, mon, 0).getDate()).padStart(2, '0')}`;
+  expandGastos(transactions, from, to).forEach(e => {
+    if (e.categoria && e.categoria in totals) totals[e.categoria] += e.valor;
   });
   return totals;
 }

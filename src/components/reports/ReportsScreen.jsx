@@ -98,8 +98,8 @@ export default function ReportsScreen({ transactions, wallets = [], cards = [], 
     );
   }, [transactions, fromDate, toDate]);
 
-  // Despesas por competência: o gasto conta quando aconteceu (compra à vista, ou cada parcela mês a mês),
-  // não quando a fatura do cartão é paga. O caixa (periodOccs) continua pela data da fatura/pagamento.
+  // Gasto = o que SAIU DA CONTA (expandGastos): fatura do cartão na data em que foi paga (ou no vencimento, enquanto
+  // não paga). As compras do período pela data da compra aparecem à parte, em comprasCartao.
   const periodDespesas = useMemo(() => {
     if (!fromDate || !toDate) return [];
     return expandGastos(transactions, fromDate, toDate);
@@ -649,7 +649,7 @@ export default function ReportsScreen({ transactions, wallets = [], cards = [], 
                         </div>
                       );
                     })}
-                    <p style={{ margin: 0, fontSize: 11, color: 'var(--text-muted)' }}>Gasto pela data da compra. Defina ou mude os limites em Configurações → Tags.</p>
+                    <p style={{ margin: 0, fontSize: 11, color: 'var(--text-muted)' }}>Gasto = o que saiu da conta no mês (a fatura do cartão conta quando é paga). Defina ou mude os limites em Configurações → Tags.</p>
                   </div>
                 )}
 

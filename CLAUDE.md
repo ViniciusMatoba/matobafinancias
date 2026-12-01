@@ -78,7 +78,7 @@ npm run release   # ✅ USAR ESTE — fluxo completo (Git Push + deploy no GitHu
 ## Sistema de Versão
 
 - **Arquivo**: `src/utils/version.js` — exporta `APP_VERSION`, `APP_VERSION_DATE`, `CHANGELOG[]`
-- **Versão atual**: v1.6.205
+- **Versão atual**: v1.6.206
 
 ### Regra de bump
 
@@ -118,9 +118,10 @@ Verificações ocorrem: na abertura, ao ganhar foco e a cada 60 segundos.
 
 ## Estado Atual (atualizar após cada sessão)
 
-**Versão**: v1.6.205 — 01/12/2026
+**Versão**: v1.6.206 — 01/12/2026
 
 **Últimas features**:
+- v1.6.206 — TAGS NA HOME: card `home/TagsHomeCard.jsx` ("Gastos por tag", abaixo do orçamento) com seletor Dia / 7 dias / Mês seguindo a data navegada (`src/utils/tagsHome.js`: `periodoTags`, `gastoNoDia`, `porDiaDaTag`, `MODOS_TAG`); ranking = `computeTagStats(expandGastos(...))` (Sem tag por último, aporte fora), limite da tag só no modo Mês (`limitesDoMes`), 5 maiores + "Ver todas", detalhe dia a dia em modal (fecha se o período mudar). `BudgetSummaryCard` recebe `tags` e mostra as 3 principais tags por categoria (`computeTagStats(...).catTags`) e a tag em cada item do detalhe. Também: `NotificationSettings.computeSpent` e os textos do Painel/TransactionForm passaram para a regra "saiu da conta" (`expandGastos`)
 - v1.6.205 — CARD "ORÇAMENTO DO MÊS" SEGUE A DATA NAVEGADA da Home: `currentMonth={mesDoOrcamento(selectedDate)}` (`src/utils/orcamentoMes.js`: `mesDoOrcamento`, `rotuloMesOrcamento`); mês INTEIRO da data (30/11 → novembro, 01/12 → dezembro), título "Orçamento de novembro/2026"; "Previsto" continua pela data real de hoje (`ev.date > today`); o detalhe aberto guarda `{id, mes}` e some ao trocar de mês. Só o card de orçamento: sobra segura, reserva e "Próximos 7 dias" seguem em hoje. Caveat conhecido: lançamentos "Gasto Diário" só contam de hoje em diante (regra do caixa), então em meses passados a parte diária não aparece
 - v1.6.204 — GASTO DO MÊS = O QUE SAIU DA CONTA (reverte a regra por competência da v1.6.145, a pedido do usuário): `src/utils/gastos.js` (`expandGastos`) e `functions/lib/motor/gastos.js` (`expandGastosBot`) sobre `expandOccurrences`/`expandRange`: despesa na própria data; fatura do cartão na data do PAGAMENTO (pagar move `dataInicio`) ou no vencimento enquanto não paga, cada item na categoria dele; parcelas seguintes = faturas projetadas. Pagamento diferente da fatura → itens ajustados proporcionalmente (somam o valor pago). Consumidores migrados: BudgetSummaryCard, ReportsScreen (periodDespesas, evolução), fechamento do mês (AppContext), aviso de orçamento do TransactionForm (inclui parcelas futuras); bot: `computeSpentByCategory`, `getTopExpensesForCategory`, `collectMonthExpenses` (→ /categoria, /meta, /gastos, /tags, /meses, N4/N5/N17/N25/N27), N9, N12, /resumo, /mes. FICAM por COMPRA (`expandDespesas`/`expandDespesasBot`, intactos): Assinaturas (app e bot), N19 e a linha secundária "Compras no cartão no mês" (Home, Painel, /resumo, /mes). Testes: `gastos.test.js`, `gastosParidade.test.js` (app×bot); n25 e limiteTag atualizados. Obs.: o caixa não deduplica fatura lançada à mão + projeção (documentado em caixa.test.js) — o gasto herda isso; a ferramenta "Verificar duplicidades de fatura" acusa
 - v1.6.203 — Layout da Projeção: os selos "⚠️ Resgatar R$ X · prazo" e "Falta R$ X" saíram da coluna estreita do saldo (minWidth 112, `nowrap`, quebrava) para uma faixa de largura total entre a linha do dia e a expansão (`flexWrap`, fonte 11). Verificado em 375px: sem rolagem lateral

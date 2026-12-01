@@ -5,6 +5,7 @@ import { expandDespesas } from '../../utils/despesas';
 import { expandGastos } from '../../utils/gastos';
 import { PERCENTUAL_CATEGORIES, CATEGORY_ORDER } from '../../utils/categories';
 import { rotuloMesOrcamento } from '../../utils/orcamentoMes';
+import { computeTagStats, tagsById } from '../../utils/tags';
 
 const DAY_NAMES = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 const SOURCE_LABELS = {
@@ -22,7 +23,7 @@ function formatDateShort(dateStr) {
 }
 
 export default function BudgetSummaryCard({
-  transactions, cards, rendaMensal, budgetPcts, currentMonth, onNavigateSettings, hideValues = false,
+  transactions, cards, rendaMensal, budgetPcts, currentMonth, tags = [], onNavigateSettings, hideValues = false,
 }) {
   const fmtVal = (n) => hideValues ? '•••' : formatBRL(n);
   const [expanded,    setExpanded]    = useState(true);
@@ -48,11 +49,13 @@ export default function BudgetSummaryCard({
   // Gasto do mês = o que SAIU DA CONTA no mês: despesas na própria data e faturas do cartão na data em que foram PAGAS
   // (ou no vencimento, enquanto não pagas), com cada item na sua categoria. As compras do mês no cartão (pela data da
   // compra) aparecem à parte, em `comprasCartao`.
-  const { totals, details } = useMemo(() => {
+  const { totals, details, catTags } = useMemo(() => {
     const totals  = Object.fromEntries(CATEGORY_ORDER.map(id => [id, 0]));
     const details = Object.fromEntries(CATEGORY_ORDER.map(id => [id, []]));
+    const eventos = expandGastos(transactions, from, to);
+    const mapaTags = tagsById(tags);
 
-    expandGastos(transactions, from, to).forEach(ev => {
+    eventos.forEach(ev => {
       const cat = ev.categoria;
       if (!cat || !(cat in totals)) return;
       totals[cat] += ev.valor;
@@ -68,6 +71,7 @@ export default function BudgetSummaryCard({
         dataCompra: ev.dataCompra || undefined,
         frequencia: doCartao ? undefined : ev.tx.frequencia,
         isFuture:   ev.date > today,
+        tag:        mapaTags[ev.tag] ? { label: mapaTags[ev.tag].label, cor: mapaTags[ev.tag].cor } : undefined,
       });
     });
 
@@ -76,8 +80,9 @@ export default function BudgetSummaryCard({
       details[cat].sort((a, b) => a.date.localeCompare(b.date));
     });
 
-    return { totals, details };
-  }, [transactions, from, to, today, cardsMap]);
+    // tags dentro de cada categoria (só tags reais; "sem tag" fica de fora)
+    return { totals, details, catTags: computeTagStats(eventos, tags).catTags };
+  }, [transactions, from, to, today, cardsMap, tags]);
 
   // Compras feitas no cartão neste mês (pela data da compra): ainda podem estar por pagar
   const comprasCartao = useMemo(
@@ -229,6 +234,21 @@ export default function BudgetSummaryCard({
                     <p style={{ margin: '2px 0 0', fontSize: 10, color: 'var(--saida)', textAlign: 'right' }}>
                       Excedeu em {fmtVal(gasto - budget)}
                     </p>
+                  )}
+
+                  {/* Principais tags dentro da categoria */}
+                  {catTags[id] && (
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, marginTop: 5 }}>
+                      {Object.entries(catTags[id]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([tagId, valor]) => {
+                        const t = tagsById(tags)[tagId];
+                        if (!t) return null;
+                        return (
+                          <span key={tagId} style={{ fontSize: 10, fontWeight: 600, padding: '1px 7px', borderRadius: 10, background: `${t.cor}22`, color: t.cor }}>
+                            🏷 {t.label} · {fmtVal(valor)}
+                          </span>
+                        );
+                      })}
+                    </div>
                   )}
                 </button>
               );
@@ -436,6 +456,11 @@ export default function BudgetSummaryCard({
                           {item.parcela && (
                             <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                               parcela {item.parcela}
+                            </span>
+                          )}
+                          {item.tag && (
+                            <span style={{ fontSize: 10, fontWeight: 600, padding: '1px 6px', borderRadius: 10, background: `${item.tag.cor}22`, color: item.tag.cor }}>
+                              🏷 {item.tag.label}
                             </span>
                           )}
                           {item.dataCompra && item.dataCompra !== item.date && (

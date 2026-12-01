@@ -1,7 +1,17 @@
-export const APP_VERSION = '1.6.205';
+export const APP_VERSION = '1.6.206';
 export const APP_VERSION_DATE = '01/12/2026';
 
 export const CHANGELOG = [
+  {
+    version: '1.6.206',
+    date: '01/12/2026',
+    changes: [
+      'Home: novo card "Gastos por tag", logo abaixo do orçamento do mês. Mostra as tags que mais pesaram, da maior para a menor, com barra, percentual do total e quantos lançamentos; a tag com limite mostra "R$ X de R$ Y (Z%)" e a barra muda de cor em 80% e acima de 100%. "Sem tag" fica por último para lembrar de classificar. Mostra as 5 maiores, com "Ver todas as tags".',
+      'O card segue a data que você navega e tem o seletor Dia / 7 dias / Mês: o ranking do dia selecionado, dos 7 dias até ele, ou do mês inteiro (que abre selecionado), com "no dia +R$ X" ao lado das tags que gastaram na data. Toque numa tag para ver os lançamentos dia a dia (itens de fatura mostram a data da compra). Sem tags criadas, o card convida a criar em Configurações → Tags.',
+      'No card "Orçamento do mês", cada categoria agora mostra suas principais tags (como já fazia o Painel) e os itens do detalhe mostram a tag.',
+      'Ajustes de coerência com a regra "gasto = o que saiu da conta": a aba Tags do Painel e os testes de alerta em Configurações → Notificações deixaram de usar a regra antiga por data da compra.',
+    ],
+  },
   {
     version: '1.6.205',
     date: '01/12/2026',

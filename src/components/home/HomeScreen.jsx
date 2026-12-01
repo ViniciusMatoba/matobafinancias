@@ -6,6 +6,7 @@ import { ehResgate, tipoDoTx, totalInvestidoAte } from '../../utils/investido';
 import { PERCENTUAL_CATEGORIES } from '../../utils/categories';
 import { resumoReservaHome } from '../../utils/caixinha';
 import BudgetSummaryCard from './BudgetSummaryCard';
+import TagsHomeCard from './TagsHomeCard';
 import { mesDoOrcamento } from '../../utils/orcamentoMes';
 import AdjustBalanceModal from './AdjustBalanceModal';
 import ProximasContasCard from './ProximasContasCard';
@@ -501,8 +502,20 @@ export default function HomeScreen({ transactions, cards, wallets, goals, config
           rendaMensal={config?.rendaMensal || 0}
           budgetPcts={config?.budgetPcts}
           currentMonth={mesDoOrcamento(selectedDate)}
+          tags={config?.tags}
           onNavigateSettings={() => onNavigate('settings')}
           hideValues={!valuesVisible}
+        />
+      </div>
+
+      {/* Gastos por tag — segue a data navegada (dia, 7 dias ou mês) */}
+      <div style={{ padding: '16px 20px 0' }}>
+        <TagsHomeCard
+          transactions={transactions}
+          tags={config?.tags}
+          selectedDate={selectedDate}
+          hideValues={!valuesVisible}
+          onNavigateSettings={() => onNavigate('settings')}
         />
       </div>
 

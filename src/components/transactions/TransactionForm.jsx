@@ -404,8 +404,8 @@ export default function TransactionForm({ onSave, onCancel, initial, cards, wall
     onSave(data);
   };
 
-  // Aviso de orçamento: considera o gasto no mês em que ele acontece (compra à vista na data da compra,
-  // parcela mês a mês), igual à Home — não o mês em que a fatura vence ou é paga.
+  // Aviso de orçamento: considera o gasto no mês em que ele SAI DA CONTA (fatura no vencimento/pagamento, cada parcela
+  // na fatura em que cai), igual à Home.
   const budgetWarnings = useMemo(() => {
     if (!config || form.tipo === 'entrada') return [];
 
