@@ -41,16 +41,6 @@ const HELP = {
       { icon: '🖨️', title: 'Exportar', desc: 'Toque no ícone de impressão para salvar ou imprimir o relatório do período.' },
     ],
   },
-  goals: {
-    title: 'Ajuda — Metas e Caixinhas',
-    items: [
-      { icon: '🎯', title: 'O que é uma caixinha?', desc: 'Uma reserva com objetivo definido (ex: viagem, reserva de emergência). Você deposita e resgata quando quiser.' },
-      { icon: '➕', title: 'Criar caixinha', desc: 'Toque no botão "+" no canto superior direito. Defina nome, cor, meta de valor e data-alvo (opcional).' },
-      { icon: '💵', title: 'Depositar e resgatar', desc: 'Dentro de cada caixinha há botões para adicionar ou retirar dinheiro. Cada movimentação gera um lançamento vinculado.' },
-      { icon: '💎', title: 'Independência Financeira', desc: 'Caixinha especial que calcula quanto você precisa acumular para viver de renda com base na sua renda mensal atual.' },
-      { icon: '🏦', title: 'Relação com carteiras', desc: 'O saldo das caixinhas faz parte do seu Saldo Global. Ao resgatar, o valor volta para a carteira selecionada.' },
-    ],
-  },
   settings: {
     title: 'Ajuda — Configurações',
     items: [

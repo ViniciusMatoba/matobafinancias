@@ -9,7 +9,6 @@ import HomeScreen from './components/home/HomeScreen';
 
 // Telas secundárias carregadas sob demanda (lazy) para reduzir bundle inicial
 const ProjectionScreen    = lazy(() => import('./components/projection/ProjectionScreen'));
-const GoalsScreen         = lazy(() => import('./components/goals/GoalsScreen'));
 const SettingsScreen      = lazy(() => import('./components/settings/SettingsScreen'));
 const ReportsScreen       = lazy(() => import('./components/reports/ReportsScreen'));
 const InvestimentosScreen = lazy(() => import('./components/investments/InvestimentosScreen'));
@@ -143,22 +142,6 @@ function AppShell({ user, authConfirmed, setAuthConfirmed, login, register, logi
             onAdjustBalance={handleAdjustBalance}
           />
         )}
-        {view === 'goals' && (
-          <GoalsScreen
-            goals={goals}
-            transactions={transactions}
-            wallets={wallets}
-            config={config}
-            onAddGoal={addGoal}
-            onUpdateGoal={updateGoal}
-            onRemoveGoal={removeGoal}
-            onSaveConfig={saveConfig}
-            onAddTransaction={(prefill) => {
-              setEditing(prefill);
-              setFormOpen(true);
-            }}
-          />
-        )}
         {view === 'projection' && (
           <ProjectionScreen
             transactions={transactions}
@@ -194,6 +177,9 @@ function AppShell({ user, authConfirmed, setAuthConfirmed, login, register, logi
             goals={goals}
             config={config}
             onSaveConfig={saveConfig}
+            onAddGoal={addGoal}
+            onUpdateGoal={updateGoal}
+            onRemoveGoal={removeGoal}
             onUpdateMany={updateMany}
             onAdd={add}
             onRemove={remove}

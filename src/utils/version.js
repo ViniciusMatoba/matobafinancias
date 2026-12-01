@@ -1,7 +1,14 @@
-export const APP_VERSION = '1.6.215';
+export const APP_VERSION = '1.6.216';
 export const APP_VERSION_DATE = '01/12/2026';
 
 export const CHANGELOG = [
+  {
+    version: '1.6.216',
+    date: '01/12/2026',
+    changes: [
+      'Removida a tela "Metas e Caixinhas" (e o botão da Home), incluindo o Pense com Calma e o simulador de grandes compras, que não eram mais usados. As caixinhas agora são gerenciadas na tela Investir: lista com saldo e meta, "Nova caixinha", editar nome/meta/cor, excluir (os lançamentos vinculados NÃO são apagados) e "Usar na reserva". Os botões do banner da reserva na Home passam a abrir a tela Investir. Os dados (coleção goals, aportes com caixinha, reserva, bot) continuam iguais.',
+    ],
+  },
   {
     version: '1.6.215',
     date: '01/12/2026',

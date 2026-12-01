@@ -5,7 +5,6 @@ const TIPS = {
   transactions: 'Lista de todos os seus lançamentos. Toque em um para editar, conferir ou excluir.',
   projection:   'Visualize como seu saldo vai se comportar nos próximos meses com base nos seus lançamentos recorrentes.',
   reports:      'Relatórios mensais com gráficos de gastos por categoria e evolução do saldo.',
-  goals:        'Crie metas e caixinhas para guardar dinheiro com objetivo definido.',
   settings:     'Ajuste sua renda, percentuais de orçamento, cartões, carteiras e notificações.',
 };
 

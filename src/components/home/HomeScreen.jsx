@@ -363,40 +363,9 @@ export default function HomeScreen({ transactions, cards, wallets, goals, config
         )}
 
         <button
-          onClick={() => onNavigate('goals')}
-          style={{
-            width: '100%', marginTop: totalInvestido > 0 ? 12 : (summaryCards.length > 0 ? 12 : 18),
-            display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-            gap: 12, padding: '13px 14px',
-            background: 'rgba(168,85,247,0.12)', border: '1px solid rgba(168,85,247,0.28)',
-            borderRadius: 14, color: 'var(--text-primary)', cursor: 'pointer',
-          }}
-        >
-          <span style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-            <span style={{
-              width: 32, height: 32, borderRadius: 10,
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              background: 'rgba(168,85,247,0.18)', color: 'var(--investimento)',
-              flexShrink: 0,
-            }}>
-              <Target size={17} />
-            </span>
-            <span style={{ textAlign: 'left', minWidth: 0 }}>
-              <span style={{ display: 'block', fontSize: 14, fontWeight: 700, color: 'var(--text-primary)' }}>
-                Metas e Caixinhas
-              </span>
-              <span style={{ display: 'block', fontSize: 11, color: 'var(--text-secondary)' }}>
-                Acompanhe objetivos e reservas
-              </span>
-            </span>
-          </span>
-          <ChevronRight size={17} color="var(--text-muted)" />
-        </button>
-
-        <button
           onClick={() => onNavigate('reports')}
           style={{
-            width: '100%', marginTop: 10,
+            width: '100%', marginTop: totalInvestido > 0 ? 12 : (summaryCards.length > 0 ? 12 : 18),
             display: 'flex', alignItems: 'center', justifyContent: 'space-between',
             gap: 12, padding: '13px 14px',
             background: 'rgba(99,102,241,0.10)', border: '1px solid rgba(99,102,241,0.24)',
@@ -470,7 +439,7 @@ export default function HomeScreen({ transactions, cards, wallets, goals, config
                 ⚠️ <strong>Ação real no banco:</strong> Este controle no aplicativo é apenas virtual. Para garantir sua meta, abra o aplicativo do seu banco real e deposite este valor de verdade!
               </p>
               <button 
-                onClick={() => onNavigate('goals')} 
+                onClick={() => onNavigate('investimentos')}
                 style={{ 
                   background: '#fff', color: bannerContent.color, border: 'none', 
                   padding: '10px 16px', borderRadius: 12, fontSize: 13, fontWeight: 700,

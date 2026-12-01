@@ -5,6 +5,7 @@ import { totalInvestidoAte } from '../../utils/investido';
 import { CLASSE_POR_ID, investidoPorOrigem, rotuloOrigem } from '../../utils/classesInvestimento';
 import AportesClassifier from './AportesClassifier';
 import InvestidoCard from './InvestidoCard';
+import CaixinhasManager from './CaixinhasManager';
 import { calcularSobraSegura, SOBRA_MINIMA } from '../../utils/projectionCalc';
 import { reservaDaCaixinha } from '../../utils/caixinha';
 import { ritmoDaReserva, projecaoReserva, rotuloMes } from '../../utils/reservaRitmo';
@@ -60,7 +61,7 @@ function DonutProgress({ pct, cor, size = 72 }) {
   );
 }
 
-export default function InvestimentosScreen({ transactions, wallets, goals, config, onSaveConfig, onUpdateMany, onAdd, onRemove }) {
+export default function InvestimentosScreen({ transactions, wallets, goals, config, onSaveConfig, onAddGoal, onUpdateGoal, onRemoveGoal, onUpdateMany, onAdd, onRemove }) {
   const today = new Date().toISOString().slice(0, 10);
 
   // ── Config persistida ────────────────────────────────────────────────────────
@@ -237,6 +238,13 @@ export default function InvestimentosScreen({ transactions, wallets, goals, conf
                 color: 'var(--text-primary)', boxSizing: 'border-box',
               }} />
           </div>
+
+          {/* Caixinhas: criar/editar/excluir + vínculo da reserva */}
+          <CaixinhasManager
+            goals={goals} transactions={transactions} reservaGoalId={reservaGoalId}
+            onAddGoal={onAddGoal} onUpdateGoal={onUpdateGoal} onRemoveGoal={async (id) => { await onRemoveGoal(id); if (id === reservaGoalId) setReservaGoalId(''); }}
+            onUsarComoReserva={setReservaGoalId}
+          />
 
           {/* Caixinha vinculada */}
           {goals?.length > 0 && (
