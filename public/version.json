@@ -1,7 +1,7 @@
 {
-  "version": "1.6.218",
+  "version": "1.6.219",
   "date": "01/12/2026",
   "notes": [
-    "Investimentos → Suas caixinhas: o valor investido como \"Caixinha / resgate imediato\" que não estava ligado a nenhuma caixinha agora aparece na lista (\"ainda não ligado a uma caixinha\") e pode ser vinculado a uma caixinha pelo seletor \"Vincular a uma caixinha…\". Ao vincular à caixinha da reserva, o valor passa a contar no Progresso da reserva (que soma só o que está ligado à caixinha escolhida como reserva), na Home e no bot."
+    "Investimentos: o Progresso da reserva só somava a caixinha MARCADA como reserva; criar ou vincular uma caixinha não marcava isso, então o valor ficava zerado. Agora (1) ao vincular o investimento a uma caixinha sem haver reserva escolhida, ela já vira a reserva; (2) sem escolha, vale a caixinha chamada \"Reserva de Emergência\" (mesma regra da Home); (3) sem nenhuma caixinha de reserva, o card avisa o motivo do valor zerado e como marcar (\"Usar na reserva\" em Suas caixinhas)."
   ]
 }

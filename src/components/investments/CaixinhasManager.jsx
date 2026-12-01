@@ -16,7 +16,7 @@ const campo = {
  * Criar, renomear (nome e meta) e excluir caixinhas. Uma caixinha é só um destino de aportes (`metaId`) com nome,
  * cor e meta opcional; o saldo vem dos lançamentos (`saldoCaixinha`). Excluir NÃO apaga os aportes já feitos.
  */
-export default function CaixinhasManager({ goals, transactions, reservaGoalId, onAddGoal, onUpdateGoal, onRemoveGoal, onUsarComoReserva, onUpdateMany }) {
+export default function CaixinhasManager({ goals, transactions, reservaGoalId, onAddGoal, onUpdateGoal, onRemoveGoal, onUsarComoReserva, onUpdateMany, onVinculado }) {
   const semVinculo = useMemo(
     () => caixinhaSemVinculo({ transactions, goals, hoje: todayStr() }),
     [transactions, goals]
@@ -24,7 +24,10 @@ export default function CaixinhasManager({ goals, transactions, reservaGoalId, o
   const [vinculando, setVinculando] = useState(false);
   const vincular = async (goalId) => {
     setVinculando(true);
-    try { await onUpdateMany(semVinculo.ids.map(id => ({ id, data: { metaId: goalId } }))); }
+    try {
+      await onUpdateMany(semVinculo.ids.map(id => ({ id, data: { metaId: goalId } })));
+      if (onVinculado) onVinculado(goalId);
+    }
     catch (e) { console.error('[CaixinhasManager]', e); setErro('Não foi possível vincular. Tente de novo.'); }
     finally { setVinculando(false); }
   };

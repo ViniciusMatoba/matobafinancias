@@ -1,7 +1,14 @@
-export const APP_VERSION = '1.6.218';
+export const APP_VERSION = '1.6.219';
 export const APP_VERSION_DATE = '01/12/2026';
 
 export const CHANGELOG = [
+  {
+    version: '1.6.219',
+    date: '01/12/2026',
+    changes: [
+      'Investimentos: o Progresso da reserva só somava a caixinha MARCADA como reserva; criar ou vincular uma caixinha não marcava isso, então o valor ficava zerado. Agora (1) ao vincular o investimento a uma caixinha sem haver reserva escolhida, ela já vira a reserva; (2) sem escolha, vale a caixinha chamada "Reserva de Emergência" (mesma regra da Home); (3) sem nenhuma caixinha de reserva, o card avisa o motivo do valor zerado e como marcar ("Usar na reserva" em Suas caixinhas).',
+    ],
+  },
   {
     version: '1.6.218',
     date: '01/12/2026',

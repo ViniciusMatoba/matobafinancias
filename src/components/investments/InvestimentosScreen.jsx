@@ -7,7 +7,7 @@ import AportesClassifier from './AportesClassifier';
 import InvestidoCard from './InvestidoCard';
 import CaixinhasManager from './CaixinhasManager';
 import { calcularSobraSegura, SOBRA_MINIMA } from '../../utils/projectionCalc';
-import { reservaDaCaixinha } from '../../utils/caixinha';
+import { reservaDaCaixinha, acharCaixinhaReserva } from '../../utils/caixinha';
 import { ritmoDaReserva, projecaoReserva, rotuloMes } from '../../utils/reservaRitmo';
 
 
@@ -69,7 +69,9 @@ export default function InvestimentosScreen({ transactions, wallets, goals, conf
   const [perfil,        setPerfil]       = useState(inv.perfil        || '');
   const [mesesMeta,     setMesesMeta]    = useState(inv.mesesMeta     || 0);
   const [despesasMens,  setDespesasMens] = useState(inv.despesasMens  || 0);
-  const [reservaGoalId, setReservaGoalId]= useState(inv.reservaGoalId || '');
+  const [reservaEscolhida, setReservaEscolhida] = useState(inv.reservaGoalId || '');
+  // Sem escolha explícita, vale a caixinha de nome "Reserva de Emergência" (mesma regra da Home)
+  const reservaGoalId = reservaEscolhida || acharCaixinhaReserva(goals, null)?.id || '';
 
   // ── Sugestão automática de despesas fixas mensais ────────────────────────────
   const despesasSugeridas = useMemo(() => {
@@ -164,13 +166,13 @@ export default function InvestimentosScreen({ transactions, wallets, goals, conf
 
   const cancelarEdicao = () => {
     setPerfil(inv.perfil || ''); setMesesMeta(inv.mesesMeta || 0);
-    setDespesasMens(inv.despesasMens || 0); setReservaGoalId(inv.reservaGoalId || '');
+    setDespesasMens(inv.despesasMens || 0); setReservaEscolhida(inv.reservaGoalId || '');
     setErroConfig(''); setEditandoConfig(false);
   };
 
   // Escolher a caixinha da reserva em "Suas caixinhas" já grava (a configuração fica fechada depois de salva)
   const usarComoReserva = (id) => {
-    setReservaGoalId(id);
+    setReservaEscolhida(id);
     onSaveConfig({ investimentos: { ...inv, reservaGoalId: id } });
   };
 
@@ -256,7 +258,7 @@ export default function InvestimentosScreen({ transactions, wallets, goals, conf
               <label style={{ fontSize: 12, color: 'var(--text-muted)', display: 'block', marginBottom: 6 }}>
                 Caixinha da reserva de emergência
               </label>
-              <select value={reservaGoalId} onChange={e => setReservaGoalId(e.target.value)}
+              <select value={reservaEscolhida} onChange={e => setReservaEscolhida(e.target.value)}
                 style={{
                   width: '100%', padding: '10px 14px', borderRadius: 12, fontSize: 13,
                   background: 'var(--bg-primary)', border: '1px solid var(--border)',
@@ -358,6 +360,12 @@ export default function InvestimentosScreen({ transactions, wallets, goals, conf
                     </p>
                   </div>
                 </div>
+
+                {!reservaGoalId && (
+                  <p style={{ margin: '0 0 12px', fontSize: 12, color: '#f59e0b', lineHeight: 1.5 }}>
+                    ⚠️ Nenhuma caixinha está marcada como reserva, por isso o valor está zerado. Em "Suas caixinhas", toque em "Usar na reserva" na caixinha certa.
+                  </p>
+                )}
 
                 {/* Distribuição recomendada */}
                 <div style={{ background: 'var(--bg-primary)', borderRadius: 12, padding: 12, marginBottom: 12 }}>
@@ -524,6 +532,7 @@ export default function InvestimentosScreen({ transactions, wallets, goals, conf
             onRemoveGoal={async (id) => { await onRemoveGoal(id); if (id === reservaGoalId) usarComoReserva(''); }}
             onUsarComoReserva={usarComoReserva}
             onUpdateMany={onUpdateMany}
+            onVinculado={(id) => { if (!reservaGoalId) usarComoReserva(id); }}
           />
         </div>
 
