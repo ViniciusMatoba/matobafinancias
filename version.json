@@ -1,7 +1,7 @@
 {
-  "version": "1.6.211",
+  "version": "1.6.212",
   "date": "01/12/2026",
   "notes": [
-    "Configurações → Cartões de Crédito: nova seção \"Faturas sem cartão vinculado\" para ligar as faturas da Projeção aos cartões cadastrados, uma a uma e com conferência. Cada linha mostra data, valor e quantidade de itens, sugere o cartão (pelo nome na descrição, ou o único cartão cadastrado) e só grava quando você toca em \"Vincular\". \"ver na Projeção\" abre o mês e o dia da fatura, com o dia aberto, para você conferir os itens; \"Voltar aos cartões\" volta com a seção aberta. Cobre lançamentos de cartão sem cartão (grava cartaoId) e saídas lançadas como \"fatura\" (grava cartaoVinculo, com aviso se o cartão já tem fatura na mesma data). Vincular não muda datas nem valores da Projeção. Substitui a lista antiga, que só tinha o seletor."
+    "Faturas de cartão agora precisam de um cartão: o formulário de lançamento não deixa salvar uma fatura (tipo Cartão de crédito) sem escolher o cartão cadastrado. Antes o campo era opcional e a fatura ficava \"solta\", sem entrar na fatura/limite do cartão. Em Configurações → Cartões, a seção de vínculo agora também mostra o retrato (quantos lançamentos de cartão, quantos vinculados, por cartão) e passa a listar faturas ligadas a um cartão que não existe mais (cartão excluído e recadastrado), além das sem cartão. O vínculo continua manual, uma a uma."
   ]
 }
