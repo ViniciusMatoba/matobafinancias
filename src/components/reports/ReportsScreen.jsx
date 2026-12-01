@@ -11,6 +11,21 @@ import { tagsById, computeTagStats, SEM_TAG, limitesDoMes } from '../../utils/ta
 import AssinaturasTab from './AssinaturasTab';
 import ParcelasTab from './ParcelasTab';
 import { ehResgate } from '../../utils/investido';
+import { compararPeriodos } from '../../utils/resumoPainel';
+
+/** Variação contra o período anterior. `bom` = direção boa (receita sobe, gasto desce); a cor segue isso. */
+function Variacao({ v, bom, rotulo }) {
+  if (!v) return null;
+  if (v.direcao === 'igual') return <p style={{ margin: '4px 0 0', fontSize: 10, color: 'var(--text-muted)' }}>= igual {rotulo}</p>;
+  const cor = v.direcao === bom ? 'var(--entrada)' : 'var(--saida)';
+  const seta = v.direcao === 'sobe' ? '↑' : '↓';
+  return (
+    <p style={{ margin: '4px 0 0', fontSize: 10, color: cor, fontWeight: 600 }}>
+      {seta} {v.pct == null ? formatBRL(Math.abs(v.delta)) : Math.abs(v.pct) < 1 ? '<1%' : `${Math.abs(Math.round(v.pct))}%`}{' '}
+      <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>{rotulo}</span>
+    </p>
+  );
+}
 
 const TABS = {
   RESUMO: 'resumo',
@@ -135,6 +150,13 @@ export default function ReportsScreen({ transactions, wallets = [], cards = [], 
       liquido: entradas - gastos,
     };
   }, [periodOccs, periodDespesas, transactions, fromDate, toDate]);
+
+  // Comparação com o período anterior (mesmo tamanho) e indicadores do Resumo
+  const comparacao = useMemo(
+    () => (fromDate && toDate ? compararPeriodos(transactions, fromDate, toDate) : null),
+    [transactions, fromDate, toDate]
+  );
+  const rotuloAnterior = comparacao?.periodoAnterior.meses === 1 ? 'vs. mês anterior' : 'vs. período anterior';
 
   // Distribuição de Despesas por Categoria (Divisão Percentual)
   const categoryStats = useMemo(() => {
@@ -439,6 +461,7 @@ export default function ReportsScreen({ transactions, wallets = [], cards = [], 
                 <p style={{ margin: 0, fontSize: 17, fontWeight: 700, color: 'var(--entrada)' }}>
                   {formatBRL(statsGerais.entradas)}
                 </p>
+                <Variacao v={comparacao?.entradas} bom="sobe" rotulo={rotuloAnterior} />
               </div>
 
               <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 14, padding: '14px' }}>
@@ -451,6 +474,7 @@ export default function ReportsScreen({ transactions, wallets = [], cards = [], 
                 <p style={{ margin: 0, fontSize: 17, fontWeight: 700, color: 'var(--saida)' }}>
                   {formatBRL(statsGerais.gastos)}
                 </p>
+                <Variacao v={comparacao?.gastos} bom="desce" rotulo={rotuloAnterior} />
                 <p style={{ margin: '4px 0 0', fontSize: 10, color: 'var(--text-muted)' }}>
                   Saiu do caixa: {formatBRL(statsGerais.saiuCaixa)}
                 </p>
@@ -481,10 +505,42 @@ export default function ReportsScreen({ transactions, wallets = [], cards = [], 
                   <p style={{ margin: 0, fontSize: 10, color: 'var(--text-muted)' }}>Receitas − gastos do período (aportes não contam como gasto)</p>
                 </div>
               </div>
-              <span style={{ fontSize: 18, fontWeight: 700, color: statsGerais.liquido >= 0 ? 'var(--entrada)' : 'var(--saida)' }}>
-                {formatBRL(statsGerais.liquido)}
-              </span>
+              <div style={{ textAlign: 'right' }}>
+                <span style={{ fontSize: 18, fontWeight: 700, color: statsGerais.liquido >= 0 ? 'var(--entrada)' : 'var(--saida)' }}>
+                  {formatBRL(statsGerais.liquido)}
+                </span>
+                <Variacao v={comparacao?.liquido} bom="sobe" rotulo={rotuloAnterior} />
+              </div>
             </div>
+
+            {/* Indicadores do período */}
+            {comparacao && (
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 }}>
+                <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 12, padding: '10px' }}>
+                  <p style={{ margin: 0, fontSize: 10, color: 'var(--text-muted)' }}>Poupança</p>
+                  <p style={{ margin: '3px 0 0', fontSize: 15, fontWeight: 700, color: comparacao.atual.taxaPoupanca == null ? 'var(--text-muted)' : comparacao.atual.taxaPoupanca >= 0 ? 'var(--entrada)' : 'var(--saida)' }}>
+                    {comparacao.atual.taxaPoupanca == null ? '—' : `${Math.round(comparacao.atual.taxaPoupanca)}%`}
+                  </p>
+                  <p style={{ margin: '2px 0 0', fontSize: 9, color: 'var(--text-muted)' }}>da receita sobrou</p>
+                </div>
+                <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 12, padding: '10px' }}>
+                  <p style={{ margin: 0, fontSize: 10, color: 'var(--text-muted)' }}>Média por dia</p>
+                  <p style={{ margin: '3px 0 0', fontSize: 15, fontWeight: 700, color: 'var(--text-primary)' }}>
+                    {formatBRL(comparacao.atual.mediaDiaria)}
+                  </p>
+                  <p style={{ margin: '2px 0 0', fontSize: 9, color: 'var(--text-muted)' }}>em {comparacao.atual.dias} dias</p>
+                </div>
+                <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 12, padding: '10px', minWidth: 0 }}>
+                  <p style={{ margin: 0, fontSize: 10, color: 'var(--text-muted)' }}>Maior gasto</p>
+                  <p style={{ margin: '3px 0 0', fontSize: 15, fontWeight: 700, color: 'var(--text-primary)' }}>
+                    {comparacao.atual.maiorGasto ? formatBRL(comparacao.atual.maiorGasto.valor) : '—'}
+                  </p>
+                  <p style={{ margin: '2px 0 0', fontSize: 9, color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {comparacao.atual.maiorGasto?.descricao || 'sem gastos'}
+                  </p>
+                </div>
+              </div>
+            )}
 
             {/* Gráfico de Pizza Distribuição */}
             {chartData.length > 0 ? (

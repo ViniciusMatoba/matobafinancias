@@ -78,7 +78,7 @@ npm run release   # ✅ USAR ESTE — fluxo completo (Git Push + deploy no GitHu
 ## Sistema de Versão
 
 - **Arquivo**: `src/utils/version.js` — exporta `APP_VERSION`, `APP_VERSION_DATE`, `CHANGELOG[]`
-- **Versão atual**: v1.6.220
+- **Versão atual**: v1.6.221
 
 ### Regra de bump
 
@@ -118,9 +118,10 @@ Verificações ocorrem: na abertura, ao ganhar foco e a cada 60 segundos.
 
 ## Estado Atual (atualizar após cada sessão)
 
-**Versão**: v1.6.220 — 01/12/2026
+**Versão**: v1.6.221 — 01/12/2026
 
 **Últimas features**:
+- v1.6.221 — PAINEL → RESUMO MAIS RICO: `src/utils/resumoPainel.js` (`periodoAnterior`: mês(es) inteiro(s) → mesmos N meses antes, senão mesmos N dias antes; `statsDoPeriodo`: entradas sem resgate, gastos `expandGastos` sem aporte, investido, resultado, `taxaPoupanca` (null sem receita), `mediaDiaria` = gastos ÷ dias do período INTEIRO (inclui o previsto), `maiorGasto`; `variacao`; `compararPeriodos`), testes em `resumoPainel.test.js`. `ReportsScreen` mostra `Variacao` (cor: receita/resultado sobem = verde, gasto sobe = vermelho; <1% aparece "<1%") e a linha Poupança/Média por dia/Maior gasto. Ainda NÃO feito (sugeridos): reorganizar as 7 abas (quebram em 2 linhas no celular), gráficos da Evolução, aba de investimentos/cartões
 - v1.6.220 — Home: `BudgetSummaryCard` sem os chips de tags por categoria (só total/orçamento/barra); o detalhe (modal) ganhou "Por tag" calculado dos itens da categoria (`activeItems[].tag`, "Sem tag" por último). `computeTagStats`/`catTags` deixaram de ser usados nesse card
 - v1.6.219 — Progresso da reserva (Investimentos): `reservaGoalId` da tela = escolha explícita (`reservaEscolhida`) OU caixinha de nome "Reserva de Emergência" (`acharCaixinhaReserva(goals, null)`, igual à Home); vincular o investido sem caixinha a uma caixinha, sem reserva definida, a marca como reserva (`onVinculado` → `usarComoReserva`); sem reserva o card mostra aviso. Causa do bug: criar/vincular caixinha não definia qual é a reserva
 - v1.6.218 — "Suas caixinhas" (`CaixinhasManager`) lista o investido com `classeInvestimento:'caixinha'` SEM `metaId` válido (`caixinhaSemVinculo` em `classesInvestimento.js`) e oferece "Vincular a uma caixinha…" (grava `metaId` em todos os lançamentos via `updateMany`). REGRA mantida: o Progresso da reserva (`reservaDaCaixinha`), a Home e o bot só somam lançamentos ligados por `metaId` à caixinha escolhida como reserva; classe "caixinha" sozinha NÃO conta como reserva (decisão a confirmar com o usuário se quiser automático)

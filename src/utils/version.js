@@ -1,7 +1,14 @@
-export const APP_VERSION = '1.6.220';
+export const APP_VERSION = '1.6.221';
 export const APP_VERSION_DATE = '01/12/2026';
 
 export const CHANGELOG = [
+  {
+    version: '1.6.221',
+    date: '01/12/2026',
+    changes: [
+      'Painel → Resumo mais rico: Receitas, Gastos e Resultado agora mostram a variação contra o período anterior do mesmo tamanho (mês anterior, os 3 meses anteriores, o ano anterior ou os mesmos dias antes), com seta e %; receita/resultado subindo ficam verdes e gasto subindo fica vermelho. Novos indicadores do período: Poupança (quanto da receita sobrou), Média por dia (gasto total ÷ dias do período) e Maior gasto (valor e descrição). Mesmas regras de sempre: resgate não é receita, aporte não é gasto, gasto = o que saiu da conta.',
+    ],
+  },
   {
     version: '1.6.220',
     date: '01/12/2026',
