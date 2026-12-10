@@ -1,7 +1,14 @@
-export const APP_VERSION = '1.6.221';
-export const APP_VERSION_DATE = '01/12/2026';
+export const APP_VERSION = '1.6.222';
+export const APP_VERSION_DATE = '10/12/2026';
 
 export const CHANGELOG = [
+  {
+    version: '1.6.222',
+    date: '10/12/2026',
+    changes: [
+      'Projeção no celular: nomes longos agora quebram de linha em vez de cortar com "...", e os valores nunca são cortados; no dia aberto, os botões (Pagar, repetir, editar, excluir) ficam numa linha própria. No topo, o seletor Mensal/Período/Anual/Histórico desce para a linha de baixo quando não cabe (a aba Histórico aparecia cortada). Faturas de cartão: ao abrir o dia, os itens ficam escondidos; toque no valor da fatura para ver (ou esconder) os itens. O lápis continua editando a fatura.',
+    ],
+  },
   {
     version: '1.6.221',
     date: '01/12/2026',

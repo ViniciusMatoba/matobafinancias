@@ -105,6 +105,8 @@ export default function ProjectionScreen({ transactions, wallets, cards = [], ta
   }, [transactions, from, to, saldoInicial, viewTab]);
 
   const toggle = (date) => setExpanded(e => ({ ...e, [date]: !e[date] }));
+  // Faturas com os itens à mostra (chave "data:id"); começam fechadas
+  const [faturaAberta, setFaturaAberta] = useState({});
 
   // Cartão ao qual a fatura está vinculada (nome e cor), ou o aviso de que não está — só quando há cartões cadastrados
   const rotuloCartao = (tx) => {
@@ -283,7 +285,7 @@ export default function ProjectionScreen({ transactions, wallets, cards = [], ta
       }}>
         {/* Título e Seletor de Visão (Segmented Control) */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 10 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <h1 style={{ margin: 0, fontSize: 20, fontWeight: 700 }}>Projeção</h1>
               <button onClick={() => setHelpOpen(true)} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', display: 'flex', padding: 4 }} title="Ajuda" className="no-print">
@@ -538,7 +540,7 @@ export default function ProjectionScreen({ transactions, wallets, cards = [], ta
                 {avisoFoco && inicioFoco && (
                   <div style={{ marginBottom: 8, padding: '10px 12px', borderRadius: 10, background: 'rgba(245,158,11,0.12)', border: '1px solid rgba(245,158,11,0.4)', fontSize: 12, color: 'var(--text-primary)', lineHeight: 1.5 }}>
                     {inicioFoco.motivo === 'vinculo'
-                      ? <>🔗 Fatura de {inicioFoco.date.slice(8, 10)}/{inicioFoco.date.slice(5, 7)}: o dia já está aberto para você conferir o cartão e os itens da fatura.</>
+                      ? <>🔗 Fatura de {inicioFoco.date.slice(8, 10)}/{inicioFoco.date.slice(5, 7)}: o dia já está aberto para você conferir o cartão; toque no valor para ver os itens da fatura.</>
                       : <>🔎 Possível duplicidade em {inicioFoco.date.slice(8, 10)}/{inicioFoco.date.slice(5, 7)}. Abra o dia (já está aberto), toque em editar na fatura repetida e use "Somente esta" para corrigir ou excluir a que sobra.</>}
                     <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
                       {onVoltarConfig && (
@@ -589,7 +591,7 @@ export default function ProjectionScreen({ transactions, wallets, cards = [], ta
                         }}
                       >
                         {/* Esquerda: data + eventos */}
-                        <div style={{ flex: 1, padding: '8px 10px', textAlign: 'left' }}>
+                        <div style={{ flex: 1, minWidth: 0, padding: '8px 10px', textAlign: 'left' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: (hasItems || cardBadges[day.date]) ? 4 : 0 }}>
                             <span style={{
                               fontSize: 15, fontWeight: 700,
@@ -644,16 +646,16 @@ export default function ProjectionScreen({ transactions, wallets, cards = [], ta
                                 const cfg = TYPE_CONFIG[tipoDoTx(item.tx)];
                                 const Icon = TIPO_ICONS[tipoDoTx(item.tx)] || Zap;
                                 return (
-                                  <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-                                    <Icon size={10} color={cfg.color} />
-                                    <span style={{
-                                      fontSize: 11, color: 'var(--text-secondary)',
-                                      overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 140,
-                                    }}>
-                                      {item.tx.descricao || cfg.label}
+                                  // Texto longo quebra de linha (nada é cortado com "..."); o valor nunca é partido nem escondido
+                                  <div key={i} style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', columnGap: 5, rowGap: 1 }}>
+                                    <span style={{ display: 'flex', alignItems: 'flex-start', gap: 5, minWidth: 0 }}>
+                                      <Icon size={10} color={cfg.color} style={{ flexShrink: 0, marginTop: 3 }} />
+                                      <span style={{ fontSize: 11, color: 'var(--text-secondary)', minWidth: 0, overflowWrap: 'anywhere' }}>
+                                        {item.tx.descricao || cfg.label}
+                                      </span>
                                     </span>
-                                    {(() => { const c = rotuloCartao(item.tx); return c ? <span style={{ fontSize: 10, color: c.cor, fontWeight: 600, flexShrink: 0 }}>{c.texto}</span> : null; })()}
-                                    <span style={{ fontSize: 11, color: cfg.color, flexShrink: 0 }}>
+                                    {(() => { const c = rotuloCartao(item.tx); return c ? <span style={{ fontSize: 10, color: c.cor, fontWeight: 600, minWidth: 0, overflowWrap: 'anywhere' }}>{c.texto}</span> : null; })()}
+                                    <span style={{ fontSize: 11, color: cfg.color, flexShrink: 0, whiteSpace: 'nowrap' }}>
                                       {cfg.sign > 0 ? '+' : '-'}{formatBRL(item.valor)}
                                     </span>
                                   </div>
@@ -762,6 +764,9 @@ export default function ProjectionScreen({ transactions, wallets, cards = [], ta
                             const cfg = TYPE_CONFIG[tipoDoTx(item.tx)];
                             const Icon = TIPO_ICONS[tipoDoTx(item.tx)] || Zap;
                             const hasSubItens = item.tx.tipo === 'cartao' && (item.tx.itens?.length ?? 0) > 0;
+                            const chaveFatura = `${day.date}:${item.tx.id}`;
+                            const itensVisiveis = hasSubItens && !!faturaAberta[chaveFatura];
+                            const valorTexto = `${cfg.sign > 0 ? '+' : '-'}${formatBRL(item.valor)}`;
                             return (
                               <div key={i} style={{
                                 padding: '6px 0',
@@ -778,7 +783,7 @@ export default function ProjectionScreen({ transactions, wallets, cards = [], ta
                                   <div style={{ flex: 1, minWidth: 0 }}>
                                     <p style={{
                                       margin: 0, fontSize: 12, fontWeight: 500, color: 'var(--text-primary)',
-                                      overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+                                      overflowWrap: 'anywhere',
                                     }}>
                                       {item.tx.descricao || cfg.label}
                                       {hasSubItens && (
@@ -794,10 +799,30 @@ export default function ProjectionScreen({ transactions, wallets, cards = [], ta
                                       {item.tx.frequencia !== 'unico' && item.tx.frequencia !== 'parcelado' ? ' · Recorrente' : ''}
                                     </p>
                                   </div>
-                                  <span style={{ fontSize: 13, fontWeight: 600, color: cfg.color, flexShrink: 0, marginRight: 8 }}>
-                                    {cfg.sign > 0 ? '+' : '-'}{formatBRL(item.valor)}
-                                  </span>
-                                  {/* Ações: pagar / editar / excluir */}
+                                  {/* Fatura com itens: o valor é o botão que mostra ou esconde os itens */}
+                                  {hasSubItens ? (
+                                    <button
+                                      type="button"
+                                      onClick={e => { e.stopPropagation(); setFaturaAberta(f => ({ ...f, [chaveFatura]: !f[chaveFatura] })); }}
+                                      aria-expanded={itensVisiveis}
+                                      title={itensVisiveis ? 'Esconder itens da fatura' : 'Ver itens da fatura'}
+                                      style={{
+                                        display: 'flex', alignItems: 'center', gap: 3, flexShrink: 0, whiteSpace: 'nowrap',
+                                        background: 'rgba(59,130,246,0.1)', border: '1px solid rgba(59,130,246,0.35)', borderRadius: 7,
+                                        padding: '4px 8px', fontSize: 13, fontWeight: 700, color: cfg.color, cursor: 'pointer',
+                                      }}
+                                    >
+                                      {valorTexto}
+                                      {itensVisiveis ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+                                    </button>
+                                  ) : (
+                                    <span style={{ fontSize: 13, fontWeight: 600, color: cfg.color, flexShrink: 0, whiteSpace: 'nowrap' }}>
+                                      {valorTexto}
+                                    </span>
+                                  )}
+                                </div>
+                                {/* Ações: pagar / editar / excluir (linha própria, para não espremer o nome e o valor) */}
+                                <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 5 }}>
                                   <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
                                     {/* Botão Pagar — visível para despesas de hoje em diante */}
                                     {onPay && item.tx.tipo !== 'entrada' && day.date >= today && (
@@ -863,8 +888,8 @@ export default function ProjectionScreen({ transactions, wallets, cards = [], ta
                                   </div>
                                 </div>
 
-                                {/* Sub-itens da fatura do cartão */}
-                                {hasSubItens && (
+                                {/* Sub-itens da fatura do cartão (só depois de tocar no valor) */}
+                                {itensVisiveis && (
                                   <div style={{ marginTop: 4, marginLeft: 36, display: 'flex', flexDirection: 'column', gap: 2 }}>
                                     {item.tx.itens.map((subItem, j) => {
                                       const subCat = subItem.categoria ? PERCENTUAL_CATEGORIES[subItem.categoria] : null;
@@ -875,7 +900,7 @@ export default function ProjectionScreen({ transactions, wallets, cards = [], ta
                                           background: 'rgba(59,130,246,0.07)',
                                         }}>
                                           <div style={{ flex: 1, minWidth: 0 }}>
-                                            <span style={{ fontSize: 11, color: 'var(--text-secondary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'block' }}>
+                                            <span style={{ fontSize: 11, color: 'var(--text-secondary)', overflowWrap: 'anywhere', display: 'block' }}>
                                               {subItem.dataCompra && (
                                                 <span style={{ color: 'var(--text-muted)', fontSize: 10, marginRight: 4 }}>
                                                   {subItem.dataCompra.slice(8, 10)}/{subItem.dataCompra.slice(5, 7)} ·
