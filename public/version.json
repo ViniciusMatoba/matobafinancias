@@ -1,7 +1,7 @@
 {
-  "version": "1.6.222",
-  "date": "10/12/2026",
+  "version": "1.6.223",
+  "date": "16/12/2026",
   "notes": [
-    "Projeção no celular: nomes longos agora quebram de linha em vez de cortar com \"...\", e os valores nunca são cortados; no dia aberto, os botões (Pagar, repetir, editar, excluir) ficam numa linha própria. No topo, o seletor Mensal/Período/Anual/Histórico desce para a linha de baixo quando não cabe (a aba Histórico aparecia cortada). Faturas de cartão: ao abrir o dia, os itens ficam escondidos; toque no valor da fatura para ver (ou esconder) os itens. O lápis continua editando a fatura."
+    "Painel → Tags: ao tocar numa tag, além do total por categoria, aparecem os lançamentos um a um (descrição, valor, categoria, cartão e parcela). A data mostrada é a da compra ou do pagamento, não a do pagamento da fatura. Os totais e o período continuam com a mesma regra (o que saiu da conta)."
   ]
 }

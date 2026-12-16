@@ -108,3 +108,24 @@ export function porDiaDaTag(eventos, tagId, tags) {
     .map(d => ({ ...d, total: Math.round(d.total * 100) / 100, itens: d.itens.sort((a, b) => b.valor - a.valor) }))
     .sort((a, b) => b.date.localeCompare(a.date));
 }
+
+/**
+ * Lançamentos de uma tag para listar um a um. A data mostrada é a de quando a compra ou o pagamento foi FEITO:
+ * item de cartão = data da compra (não a da fatura); o resto = a própria data. Mais recentes primeiro.
+ * Item de cartão sem data de compra fica com a data da fatura e `semDataCompra: true`.
+ * Quais lançamentos entram continua sendo decidido por quem gerou os eventos (o total da tag não muda).
+ */
+export function lancamentosDaTag(eventos, tagId, tags) {
+  return (eventos || [])
+    .filter(e => e.tipo !== 'investimento' && Number(e.valor) && chaveDaTag(e, tags) === tagId)
+    .map(e => ({
+      data: e.dataCompra || e.date,
+      descricao: e.descricao,
+      valor: Number(e.valor),
+      categoria: e.categoria || null,
+      parcela: e.parcela || null,
+      cartao: e.tipo === 'cartao',
+      semDataCompra: e.tipo === 'cartao' && !e.dataCompra,
+    }))
+    .sort((a, b) => b.data.localeCompare(a.data) || b.valor - a.valor);
+}

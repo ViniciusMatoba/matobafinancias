@@ -10,6 +10,7 @@ import HelpModal from '../shared/HelpModal';
 import { tagsById, computeTagStats, SEM_TAG, limitesDoMes } from '../../utils/tags';
 import AssinaturasTab from './AssinaturasTab';
 import ParcelasTab from './ParcelasTab';
+import TagLancamentos from './TagLancamentos';
 import { ehResgate } from '../../utils/investido';
 import { compararPeriodos } from '../../utils/resumoPainel';
 
@@ -710,7 +711,7 @@ export default function ReportsScreen({ transactions, wallets = [], cards = [], 
                 )}
 
                 <p style={{ margin: '0 0 4px', fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.4 }}>
-                  Despesas do período por tag — <strong>{formatBRL(tagStats.total)}</strong> no total. Toque numa tag para ver em quais categorias ela se divide. Investimentos não entram aqui.
+                  Despesas do período por tag — <strong>{formatBRL(tagStats.total)}</strong> no total. Toque numa tag para ver as categorias e os lançamentos. Investimentos não entram aqui.
                 </p>
 
                 {tagStats.list.map(t => {
@@ -725,7 +726,7 @@ export default function ReportsScreen({ transactions, wallets = [], cards = [], 
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
                             <span style={{ width: 10, height: 10, borderRadius: 3, background: t.cor, flexShrink: 0 }} />
-                            <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)', overflowWrap: 'anywhere' }}>
                               {t.label}
                             </span>
                           </div>
@@ -751,6 +752,7 @@ export default function ReportsScreen({ transactions, wallets = [], cards = [], 
                               </div>
                             );
                           })}
+                          <TagLancamentos eventos={periodDespesas} tagId={t.id} tags={config?.tags} />
                           {t.id === SEM_TAG && onNavigate && (
                             <button onClick={() => onNavigate('settings')} style={{
                               marginTop: 8, padding: '7px 12px', borderRadius: 8, fontSize: 11, fontWeight: 600,

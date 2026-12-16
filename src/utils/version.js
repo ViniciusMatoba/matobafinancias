@@ -1,7 +1,14 @@
-export const APP_VERSION = '1.6.222';
-export const APP_VERSION_DATE = '10/12/2026';
+export const APP_VERSION = '1.6.223';
+export const APP_VERSION_DATE = '16/12/2026';
 
 export const CHANGELOG = [
+  {
+    version: '1.6.223',
+    date: '16/12/2026',
+    changes: [
+      'Painel → Tags: ao tocar numa tag, além do total por categoria, aparecem os lançamentos um a um (descrição, valor, categoria, cartão e parcela). A data mostrada é a da compra ou do pagamento, não a do pagamento da fatura. Os totais e o período continuam com a mesma regra (o que saiu da conta).',
+    ],
+  },
   {
     version: '1.6.222',
     date: '10/12/2026',
