@@ -55,7 +55,7 @@ export default function InvestidoCard({ transactions, goals, reservaGoalId, onAd
           <div key={l.chave} style={{ padding: '10px 12px', borderRadius: 12, background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: 'var(--text-primary)', overflowWrap: 'anywhere' }}>
                   {l.reserva ? '🛡️ ' : ''}{l.nome}
                 </p>
                 <p style={{ margin: '2px 0 0', fontSize: 10, color: 'var(--text-muted)' }}>{l.reserva ? 'Reserva de emergência' : l.sub}</p>
@@ -115,7 +115,7 @@ export default function InvestidoCard({ transactions, goals, reservaGoalId, onAd
               {historico.map(a => (
                 <div key={a.id} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 11, color: 'var(--text-secondary)' }}>
                   <span style={{ whiteSpace: 'nowrap' }}>{(a.dataInicio || '').split('-').reverse().join('/')}</span>
-                  <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{(a.descricao || '').replace('Atualização de valor — ', '')}</span>
+                  <span style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>{(a.descricao || '').replace('Atualização de valor — ', '')}</span>
                   <strong style={{ color: a.valor >= 0 ? 'var(--entrada)' : 'var(--saida)' }}>{a.valor >= 0 ? '+' : '−'}{formatBRL(Math.abs(a.valor))}</strong>
                   {onRemove && (
                     <button type="button" onClick={() => onRemove(a.id)} style={{ background: 'none', border: 'none', color: 'var(--saida)', fontSize: 11, cursor: 'pointer' }}>Desfazer</button>

@@ -1,7 +1,14 @@
-export const APP_VERSION = '1.6.223';
+export const APP_VERSION = '1.6.224';
 export const APP_VERSION_DATE = '16/12/2026';
 
 export const CHANGELOG = [
+  {
+    version: '1.6.224',
+    date: '16/12/2026',
+    changes: [
+      'Investimentos: todo valor investido que está fora de uma caixinha (de qualquer tipo, ou sem tipo) aparece em Suas caixinhas, com o botão "Mover para caixinha…" (ou mover tudo). O valor passa a somar no saldo da caixinha; o total investido e a conta não mudam. Antes só era possível com o tipo "Caixinha / resgate imediato". Nomes longos na aba agora quebram linha em vez de cortar.',
+    ],
+  },
   {
     version: '1.6.223',
     date: '16/12/2026',

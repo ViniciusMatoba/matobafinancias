@@ -504,7 +504,7 @@ export default function InvestimentosScreen({ transactions, wallets, goals, conf
                         {itens.length === 0 && <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>Sem detalhes.</span>}
                         {itens.map(i => (
                           <div key={i.chave} style={{ display: 'flex', gap: 8, fontSize: 12, color: 'var(--text-secondary)' }}>
-                            <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            <span style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>
                               {i.descricao}{i.quantidade > 1 ? ` (${i.quantidade})` : ''}
                             </span>
                             <strong style={{ color: i.total >= 0 ? 'var(--text-primary)' : 'var(--saida)' }}>{i.total < 0 ? '−' : ''}{formatBRL(Math.abs(i.total))}</strong>

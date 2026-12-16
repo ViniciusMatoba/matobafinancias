@@ -58,7 +58,7 @@ export default function AportesClassifier({ transactions, onUpdateMany, embutido
             {grupos.map(g => (
               <div key={g.chave} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', borderRadius: 10, background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <p style={{ margin: 0, fontSize: 12, fontWeight: 600, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{g.descricao}</p>
+                  <p style={{ margin: 0, fontSize: 12, fontWeight: 600, color: 'var(--text-primary)', overflowWrap: 'anywhere' }}>{g.descricao}</p>
                   <p style={{ margin: '2px 0 0', fontSize: 10, color: 'var(--text-muted)' }}>
                     {g.quantidade} lançamento(s) · {formatBRL(g.total)}
                     {g.classes.length === 1 && g.classes[0] ? ` · ${CLASSE_POR_ID[g.classes[0]]?.label || g.classes[0]}` : ''}

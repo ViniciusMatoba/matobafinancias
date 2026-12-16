@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Plus, Pencil, Trash2, Check, X } from 'lucide-react';
 import { formatBRL, todayStr } from '../../utils/formatters';
 import { saldoCaixinha } from '../../utils/caixinha';
-import { caixinhaSemVinculo } from '../../utils/classesInvestimento';
+import { investidoSemCaixinha, atualizacoesParaCaixinha, CLASSE_POR_ID } from '../../utils/classesInvestimento';
 
 const CORES = ['#3b82f6', '#8b5cf6', '#ec4899', '#f43f5e', '#f97316', '#eab308', '#22c55e', '#06b6d4'];
 
@@ -18,17 +18,18 @@ const campo = {
  */
 export default function CaixinhasManager({ goals, transactions, reservaGoalId, onAddGoal, onUpdateGoal, onRemoveGoal, onUsarComoReserva, onUpdateMany, onVinculado }) {
   const semVinculo = useMemo(
-    () => caixinhaSemVinculo({ transactions, goals, hoje: todayStr() }),
+    () => investidoSemCaixinha({ transactions, goals, hoje: todayStr() }),
     [transactions, goals]
   );
   const [vinculando, setVinculando] = useState(false);
-  const vincular = async (goalId) => {
+  const mover = async (ids, goalId) => {
     setVinculando(true);
+    setErro('');
     try {
-      await onUpdateMany(semVinculo.ids.map(id => ({ id, data: { metaId: goalId } })));
+      await onUpdateMany(atualizacoesParaCaixinha(ids, goalId));
       if (onVinculado) onVinculado(goalId);
     }
-    catch (e) { console.error('[CaixinhasManager]', e); setErro('Não foi possível vincular. Tente de novo.'); }
+    catch (e) { console.error('[CaixinhasManager]', e); setErro('Não foi possível mover. Tente de novo.'); }
     finally { setVinculando(false); }
   };
   const [aberto, setAberto] = useState(null); // null | 'novo' | id da caixinha em edição
@@ -135,33 +136,47 @@ export default function CaixinhasManager({ goals, transactions, reservaGoalId, o
 
       {aberto === 'novo' && formulario}
 
-      {/* Investido como "Caixinha / resgate imediato" sem caixinha ligada: aparece aqui e pode ser vinculado */}
-      {semVinculo.ids.length > 0 && Math.abs(semVinculo.valor) > 0.004 && (
-        <div style={{ borderBottom: '1px solid var(--border)', padding: '8px 0' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <span style={{ width: 10, height: 10, borderRadius: 5, background: '#14b8a6', flexShrink: 0 }} />
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)' }}>Caixinha / resgate imediato</div>
-              <div style={{ fontSize: 11, color: 'var(--text-secondary)' }}>
-                {formatBRL(semVinculo.valor)} · ainda não ligado a uma caixinha
-              </div>
-            </div>
+      {/* Investido fora de caixinha (qualquer classe): cada lançamento pode ser movido para uma caixinha */}
+      {semVinculo.itens.length > 0 && (
+        <div style={{ marginTop: 10, background: 'var(--bg-primary)', border: '1px solid var(--border)', borderRadius: 12, padding: 12 }}>
+          <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>
+            Investido fora de caixinha · {formatBRL(semVinculo.total)}
           </div>
-          {onUpdateMany && (goals || []).length > 0 && (
-            <select
-              value="" disabled={vinculando}
-              onChange={e => e.target.value && vincular(e.target.value)}
-              style={{ ...campo, marginTop: 8 }}
-            >
-              <option value="">Vincular a uma caixinha…</option>
+          {(goals || []).length === 0 ? (
+            <p style={{ margin: '6px 0 0', fontSize: 11, color: 'var(--text-muted)' }}>
+              Crie uma caixinha acima para poder mover estes valores para ela.
+            </p>
+          ) : (
+            <p style={{ margin: '4px 0 0', fontSize: 11, color: 'var(--text-muted)' }}>
+              Escolha a caixinha para somar o valor ao saldo dela. O total investido e a conta não mudam.
+            </p>
+          )}
+          {semVinculo.itens.map(i => (
+            <div key={i.id} style={{ borderTop: '1px solid var(--border)', marginTop: 8, paddingTop: 8 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                <div style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+                  <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-primary)' }}>{i.descricao}</div>
+                  <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>
+                    {String(i.data || '').split('-').reverse().join('/')} · {CLASSE_POR_ID[i.classe]?.label || 'sem classe'}{i.recorrente ? ' · recorrente' : ''}
+                  </div>
+                </div>
+                <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-primary)', whiteSpace: 'nowrap' }}>{formatBRL(i.valor)}</span>
+              </div>
+              {onUpdateMany && (goals || []).length > 0 && (
+                <select value="" disabled={vinculando} onChange={e => e.target.value && mover([i.id], e.target.value)} style={{ ...campo, marginTop: 6 }}>
+                  <option value="">Mover para caixinha…</option>
+                  {goals.map(g => <option key={g.id} value={g.id}>{g.nome}</option>)}
+                </select>
+              )}
+            </div>
+          ))}
+          {onUpdateMany && (goals || []).length > 0 && semVinculo.itens.length > 1 && (
+            <select value="" disabled={vinculando} onChange={e => e.target.value && mover(semVinculo.itens.map(i => i.id), e.target.value)} style={{ ...campo, marginTop: 12, borderColor: 'var(--primary)' }}>
+              <option value="">Mover TUDO para…</option>
               {goals.map(g => <option key={g.id} value={g.id}>{g.nome}</option>)}
             </select>
           )}
-          {(goals || []).length === 0 && (
-            <p style={{ margin: '6px 0 0', fontSize: 11, color: 'var(--text-muted)' }}>
-              Crie uma caixinha acima para poder vincular este valor a ela.
-            </p>
-          )}
+          {erro && aberto === null && <p style={{ margin: '8px 0 0', fontSize: 12, color: 'var(--saida)' }}>{erro}</p>}
         </div>
       )}
     </div>

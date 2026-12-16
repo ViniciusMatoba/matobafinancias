@@ -78,7 +78,7 @@ npm run release   # ✅ USAR ESTE — fluxo completo (Git Push + deploy no GitHu
 ## Sistema de Versão
 
 - **Arquivo**: `src/utils/version.js` — exporta `APP_VERSION`, `APP_VERSION_DATE`, `CHANGELOG[]`
-- **Versão atual**: v1.6.223
+- **Versão atual**: v1.6.224
 
 ### Regra de bump
 
@@ -118,9 +118,10 @@ Verificações ocorrem: na abertura, ao ganhar foco e a cada 60 segundos.
 
 ## Estado Atual (atualizar após cada sessão)
 
-**Versão**: v1.6.223 — 16/12/2026
+**Versão**: v1.6.224 — 16/12/2026
 
 **Últimas features**:
+- v1.6.224 — MOVER INVESTIDO PARA CAIXINHA: `investidoSemCaixinha` + `atualizacoesParaCaixinha` (`classesInvestimento.js`, substituem `caixinhaSemVinculo`) listam em "Suas caixinhas" TODO lançamento de investimento/resgate/ajuste sem `metaId` válido (qualquer classe) e gravam `metaId` + classe `caixinha`, um a um ou todos. Limite conhecido: `saldoCaixinha` conta aporte recorrente uma vez só; não há transferência de valor parcial de um lançamento
 - v1.6.223 — PAINEL → TAGS: tag aberta lista os lançamentos (`reports/TagLancamentos.jsx`, `lancamentosDaTag` em `tagsHome.js`); data exibida/ordenada = `dataCompra` no item de cartão (sem ela, data da fatura com aviso), senão a própria; o conjunto continua sendo o de `expandGastos` no período (total fecha). Só leitura; o modal da Home segue agrupado pela data da saída
 - v1.6.222 — PROJEÇÃO NO CELULAR (`ProjectionScreen`): lista fechada e aberta quebram linha (sem `ellipsis`), valores com `nowrap`; no dia aberto os botões vão para uma linha própria; cabeçalho com `flexWrap` (o seletor de visão cortava "Histórico"). Itens da fatura (`item.tx.itens`) começam ESCONDIDOS: o valor vira botão (estado `faturaAberta`, chave `data:id`) que mostra/esconde; verificado em 375px
 - v1.6.221 — PAINEL → RESUMO MAIS RICO: `src/utils/resumoPainel.js` (`periodoAnterior`: mês(es) inteiro(s) → mesmos N meses antes, senão mesmos N dias antes; `statsDoPeriodo`: entradas sem resgate, gastos `expandGastos` sem aporte, investido, resultado, `taxaPoupanca` (null sem receita), `mediaDiaria` = gastos ÷ dias do período INTEIRO (inclui o previsto), `maiorGasto`; `variacao`; `compararPeriodos`), testes em `resumoPainel.test.js`. `ReportsScreen` mostra `Variacao` (cor: receita/resultado sobem = verde, gasto sobe = vermelho; <1% aparece "<1%") e a linha Poupança/Média por dia/Maior gasto. Ainda NÃO feito (sugeridos): reorganizar as 7 abas (quebram em 2 linhas no celular), gráficos da Evolução, aba de investimentos/cartões

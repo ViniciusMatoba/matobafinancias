@@ -198,27 +198,36 @@ export function valoresDoInvestido({ transactions, goals = [], hoje, reservaGoal
 }
 
 /**
- * Investimento classificado como "Caixinha / resgate imediato" que NÃO está ligado a nenhuma caixinha criada (sem
- * `metaId` válido). Devolve { valor (até hoje, já com resgates e ajustes), ids } para mostrar em "Suas caixinhas" e
- * permitir vincular depois (gravar `metaId` em todos os ids).
+ * Tudo o que está investido FORA de uma caixinha criada (sem `metaId` válido), de qualquer classe ou sem classe:
+ * aportes, resgates (negativos) e atualizações de valor, com o valor até hoje. Serve para mover para uma caixinha.
+ * { total, itens: [{ id, descricao, data, valor, classe, recorrente }] }, mais recentes primeiro.
  */
-export function caixinhaSemVinculo({ transactions, goals = [], hoje }) {
+export function investidoSemCaixinha({ transactions, goals = [], hoje }) {
   const metas = new Set((goals || []).map(g => g.id));
-  let valor = 0;
-  const ids = [];
+  const itens = [];
   for (const t of transactions || []) {
-    if (t.classeInvestimento !== 'caixinha' || (t.metaId && metas.has(t.metaId))) continue;
+    if (t.metaId && metas.has(t.metaId)) continue;
+    let valor = 0;
     if (ehAjuste(t)) {
-      if (t.dataInicio && t.dataInicio <= hoje) { valor += Number(t.valor) || 0; ids.push(t.id); }
-      continue;
+      if (t.dataInicio && t.dataInicio <= hoje) valor = Number(t.valor) || 0;
+    } else {
+      const sinal = t.tipo === 'investimento' ? 1 : ehResgate(t) ? -1 : 0;
+      if (!sinal) continue;
+      for (const o of expandOccurrences(t, '2020-01-01', hoje)) valor += sinal * (Number(o.valor) || 0);
     }
-    const sinal = t.tipo === 'investimento' ? 1 : ehResgate(t) ? -1 : 0;
-    if (!sinal) continue;
-    ids.push(t.id);
-    for (const o of expandOccurrences(t, '2020-01-01', hoje)) valor += sinal * (Number(o.valor) || 0);
+    valor = Math.round(valor * 100) / 100;
+    if (Math.abs(valor) < 0.005) continue;
+    itens.push({
+      id: t.id, descricao: t.descricao || '(sem descrição)', data: t.dataInicio, valor,
+      classe: t.classeInvestimento || '', recorrente: !!t.frequencia && t.frequencia !== 'unico',
+    });
   }
-  return { valor: Math.round(valor * 100) / 100, ids };
+  itens.sort((a, b) => String(b.data).localeCompare(String(a.data)));
+  return { total: Math.round(itens.reduce((s, i) => s + i.valor, 0) * 100) / 100, itens };
 }
+
+/** Atualizações para o `updateMany`: liga os lançamentos à caixinha (e os classifica como caixinha). */
+export const atualizacoesParaCaixinha = (ids, goalId) => ids.map(id => ({ id, data: { metaId: goalId, classeInvestimento: 'caixinha' } }));
 
 /**
  * Lançamento de "Atualizar valor": você informa quanto vale HOJE e o app grava a diferença (rendimento, ou perda se

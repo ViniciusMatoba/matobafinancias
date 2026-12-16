@@ -40,27 +40,34 @@ describe('itensPorOrigem', () => {
   })
 })
 
-import { caixinhaSemVinculo } from '../classesInvestimento'
+import { investidoSemCaixinha, atualizacoesParaCaixinha } from '../classesInvestimento'
 import { reservaDaCaixinha } from '../caixinha'
+import { totalInvestidoAte } from '../investido'
 
-describe('caixinhaSemVinculo', () => {
+describe('mover investido para a caixinha', () => {
   const goals = [{ id: 'g1', nome: 'Reserva' }]
-  const base = [ap('x', 'Caixinha banco', 2000, '2026-11-01', { classeInvestimento: 'caixinha' })]
+  const base = [
+    ap('x', 'Aporte sem classe', 500, '2026-11-20'),
+    ap('y', 'CDB', 300, '2026-11-01', { classeInvestimento: 'renda_fixa' }),
+    ap('z', 'Já na caixinha', 2000, '2026-10-01', { metaId: 'g1' }),
+    ap('f', 'Futuro', 900, '2027-05-01'),
+  ]
 
-  it('soma o que é classe caixinha e não está ligado a uma caixinha criada', () => {
-    const r = caixinhaSemVinculo({ transactions: [...base, ap('y', 'Ação', 500, '2026-11-01', { classeInvestimento: 'acoes' })], goals, hoje: HOJE })
-    expect(r).toEqual({ valor: 2000, ids: ['x'] })
+  it('lista qualquer classe (ou sem classe) fora de caixinha, sem os futuros', () => {
+    const r = investidoSemCaixinha({ transactions: base, goals, hoje: HOJE })
+    expect(r.itens.map(i => i.id)).toEqual(['x', 'y'])
+    expect(r.total).toBe(800)
   })
 
-  it('depois de vincular (metaId) sai da lista e passa a contar na reserva', () => {
-    const vinculado = base.map(t => ({ ...t, metaId: 'g1' }))
-    expect(caixinhaSemVinculo({ transactions: vinculado, goals, hoje: HOJE })).toEqual({ valor: 0, ids: [] })
-    expect(reservaDaCaixinha(vinculado, goals, 'g1')).toBe(2000)
-    expect(reservaDaCaixinha(base, goals, 'g1')).toBe(0)
+  it('mover soma ao saldo da caixinha e não muda o total investido', () => {
+    const upd = Object.fromEntries(atualizacoesParaCaixinha(['x', 'y'], 'g1').map(u => [u.id, u.data]))
+    const depois = base.map(t => ({ ...t, ...upd[t.id] }))
+    expect(reservaDaCaixinha(depois, goals, 'g1')).toBe(2800)
+    expect(totalInvestidoAte(depois, HOJE)).toBe(totalInvestidoAte(base, HOJE))
+    expect(investidoSemCaixinha({ transactions: depois, goals, hoje: HOJE }).itens).toEqual([])
   })
 
-  it('ignora lançamento futuro no valor e metaId de caixinha que não existe mais conta como sem vínculo', () => {
-    const t = [ap('f', 'Futuro', 900, '2027-05-01', { classeInvestimento: 'caixinha' }), ap('o', 'Órfão', 100, '2026-10-01', { classeInvestimento: 'caixinha', metaId: 'apagada' })]
-    expect(caixinhaSemVinculo({ transactions: t, goals, hoje: HOJE }).valor).toBe(100)
+  it('metaId de caixinha apagada conta como fora de caixinha', () => {
+    expect(investidoSemCaixinha({ transactions: [ap('o', 'Órfão', 100, '2026-10-01', { metaId: 'apagada' })], goals, hoje: HOJE }).total).toBe(100)
   })
 })
