@@ -200,11 +200,13 @@ export function valoresDoInvestido({ transactions, goals = [], hoje, reservaGoal
 /**
  * Tudo o que está investido FORA de uma caixinha criada (sem `metaId` válido), de qualquer classe ou sem classe:
  * aportes, resgates (negativos) e atualizações de valor, com o valor até hoje. Serve para mover para uma caixinha.
- * { total, itens: [{ id, descricao, data, valor, classe, recorrente }] }, mais recentes primeiro.
+ * { total, itens: [{ id, descricao, data, valor, classe, recorrente }], ocultos: [mesmo formato] }, mais recentes primeiro.
+ * `ocultoNaCaixinha` só tira da lista (vai para `ocultos`): o lançamento continua valendo em todos os cálculos.
  */
 export function investidoSemCaixinha({ transactions, goals = [], hoje }) {
   const metas = new Set((goals || []).map(g => g.id));
   const itens = [];
+  const ocultos = [];
   for (const t of transactions || []) {
     if (t.metaId && metas.has(t.metaId)) continue;
     let valor = 0;
@@ -217,14 +219,18 @@ export function investidoSemCaixinha({ transactions, goals = [], hoje }) {
     }
     valor = Math.round(valor * 100) / 100;
     if (Math.abs(valor) < 0.005) continue;
-    itens.push({
+    (t.ocultoNaCaixinha ? ocultos : itens).push({
       id: t.id, descricao: t.descricao || '(sem descrição)', data: t.dataInicio, valor,
       classe: t.classeInvestimento || '', recorrente: !!t.frequencia && t.frequencia !== 'unico',
     });
   }
   itens.sort((a, b) => String(b.data).localeCompare(String(a.data)));
-  return { total: Math.round(itens.reduce((s, i) => s + i.valor, 0) * 100) / 100, itens };
+  ocultos.sort((a, b) => String(b.data).localeCompare(String(a.data)));
+  return { total: Math.round(itens.reduce((s, i) => s + i.valor, 0) * 100) / 100, itens, ocultos };
 }
+
+/** Atualizações para o `updateMany`: esconde (ou volta a mostrar) na lista, sem mudar valor nenhum. */
+export const atualizacoesDeOcultar = (ids, oculto = true) => ids.map(id => ({ id, data: { ocultoNaCaixinha: oculto } }));
 
 /** Atualizações para o `updateMany`: liga os lançamentos à caixinha (e os classifica como caixinha). */
 export const atualizacoesParaCaixinha = (ids, goalId) => ids.map(id => ({ id, data: { metaId: goalId, classeInvestimento: 'caixinha' } }));

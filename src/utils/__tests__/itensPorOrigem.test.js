@@ -40,7 +40,7 @@ describe('itensPorOrigem', () => {
   })
 })
 
-import { investidoSemCaixinha, atualizacoesParaCaixinha } from '../classesInvestimento'
+import { investidoSemCaixinha, atualizacoesParaCaixinha, atualizacoesDeOcultar } from '../classesInvestimento'
 import { reservaDaCaixinha } from '../caixinha'
 import { totalInvestidoAte } from '../investido'
 
@@ -65,6 +65,16 @@ describe('mover investido para a caixinha', () => {
     expect(reservaDaCaixinha(depois, goals, 'g1')).toBe(2800)
     expect(totalInvestidoAte(depois, HOJE)).toBe(totalInvestidoAte(base, HOJE))
     expect(investidoSemCaixinha({ transactions: depois, goals, hoje: HOJE }).itens).toEqual([])
+  })
+
+  it('ocultar só tira da lista: total investido igual e dá para mostrar de novo', () => {
+    const aplica = (lista, ups) => lista.map(t => ({ ...t, ...ups.find(u => u.id === t.id)?.data }))
+    const oculto = aplica(base, atualizacoesDeOcultar(['x', 'y']))
+    const r = investidoSemCaixinha({ transactions: oculto, goals, hoje: HOJE })
+    expect(r.itens).toEqual([])
+    expect(r.ocultos.map(i => i.id)).toEqual(['x', 'y'])
+    expect(totalInvestidoAte(oculto, HOJE)).toBe(totalInvestidoAte(base, HOJE))
+    expect(investidoSemCaixinha({ transactions: aplica(oculto, atualizacoesDeOcultar(['x'], false)), goals, hoje: HOJE }).itens.map(i => i.id)).toEqual(['x'])
   })
 
   it('metaId de caixinha apagada conta como fora de caixinha', () => {

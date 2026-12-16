@@ -1,7 +1,14 @@
-export const APP_VERSION = '1.6.224';
+export const APP_VERSION = '1.6.225';
 export const APP_VERSION_DATE = '16/12/2026';
 
 export const CHANGELOG = [
+  {
+    version: '1.6.225',
+    date: '16/12/2026',
+    changes: [
+      'Investimentos → Investido fora de caixinha: cada lançamento agora tem Ocultar (só sai da lista, não muda nenhum valor, dá para mostrar de novo) e Excluir (apaga o lançamento e muda o saldo da conta, com confirmação), além de Mover. O botão "Limpar lista" oculta todos de uma vez.',
+    ],
+  },
   {
     version: '1.6.224',
     date: '16/12/2026',

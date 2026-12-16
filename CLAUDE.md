@@ -78,7 +78,7 @@ npm run release   # ✅ USAR ESTE — fluxo completo (Git Push + deploy no GitHu
 ## Sistema de Versão
 
 - **Arquivo**: `src/utils/version.js` — exporta `APP_VERSION`, `APP_VERSION_DATE`, `CHANGELOG[]`
-- **Versão atual**: v1.6.224
+- **Versão atual**: v1.6.225
 
 ### Regra de bump
 
@@ -118,9 +118,10 @@ Verificações ocorrem: na abertura, ao ganhar foco e a cada 60 segundos.
 
 ## Estado Atual (atualizar após cada sessão)
 
-**Versão**: v1.6.224 — 16/12/2026
+**Versão**: v1.6.225 — 16/12/2026
 
 **Últimas features**:
+- v1.6.225 — "Investido fora de caixinha": Ocultar (`ocultoNaCaixinha: true`, só tira da lista; vale em todos os cálculos; reversível em "N oculto(s)"), "Limpar lista" (oculta todos) e Excluir (`onRemove`, com confirmação do efeito no saldo; recorrente apaga a série)
 - v1.6.224 — MOVER INVESTIDO PARA CAIXINHA: `investidoSemCaixinha` + `atualizacoesParaCaixinha` (`classesInvestimento.js`, substituem `caixinhaSemVinculo`) listam em "Suas caixinhas" TODO lançamento de investimento/resgate/ajuste sem `metaId` válido (qualquer classe) e gravam `metaId` + classe `caixinha`, um a um ou todos. Limite conhecido: `saldoCaixinha` conta aporte recorrente uma vez só; não há transferência de valor parcial de um lançamento
 - v1.6.223 — PAINEL → TAGS: tag aberta lista os lançamentos (`reports/TagLancamentos.jsx`, `lancamentosDaTag` em `tagsHome.js`); data exibida/ordenada = `dataCompra` no item de cartão (sem ela, data da fatura com aviso), senão a própria; o conjunto continua sendo o de `expandGastos` no período (total fecha). Só leitura; o modal da Home segue agrupado pela data da saída
 - v1.6.222 — PROJEÇÃO NO CELULAR (`ProjectionScreen`): lista fechada e aberta quebram linha (sem `ellipsis`), valores com `nowrap`; no dia aberto os botões vão para uma linha própria; cabeçalho com `flexWrap` (o seletor de visão cortava "Histórico"). Itens da fatura (`item.tx.itens`) começam ESCONDIDOS: o valor vira botão (estado `faturaAberta`, chave `data:id`) que mostra/esconde; verificado em 375px

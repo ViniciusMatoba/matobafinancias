@@ -1,7 +1,7 @@
 {
-  "version": "1.6.224",
+  "version": "1.6.225",
   "date": "16/12/2026",
   "notes": [
-    "Investimentos: todo valor investido que está fora de uma caixinha (de qualquer tipo, ou sem tipo) aparece em Suas caixinhas, com o botão \"Mover para caixinha…\" (ou mover tudo). O valor passa a somar no saldo da caixinha; o total investido e a conta não mudam. Antes só era possível com o tipo \"Caixinha / resgate imediato\". Nomes longos na aba agora quebram linha em vez de cortar."
+    "Investimentos → Investido fora de caixinha: cada lançamento agora tem Ocultar (só sai da lista, não muda nenhum valor, dá para mostrar de novo) e Excluir (apaga o lançamento e muda o saldo da conta, com confirmação), além de Mover. O botão \"Limpar lista\" oculta todos de uma vez."
   ]
 }

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Plus, Pencil, Trash2, Check, X } from 'lucide-react';
 import { formatBRL, todayStr } from '../../utils/formatters';
 import { saldoCaixinha } from '../../utils/caixinha';
-import { investidoSemCaixinha, atualizacoesParaCaixinha, CLASSE_POR_ID } from '../../utils/classesInvestimento';
+import { investidoSemCaixinha, atualizacoesParaCaixinha, atualizacoesDeOcultar, CLASSE_POR_ID } from '../../utils/classesInvestimento';
 
 const CORES = ['#3b82f6', '#8b5cf6', '#ec4899', '#f43f5e', '#f97316', '#eab308', '#22c55e', '#06b6d4'];
 
@@ -16,7 +16,7 @@ const campo = {
  * Criar, renomear (nome e meta) e excluir caixinhas. Uma caixinha é só um destino de aportes (`metaId`) com nome,
  * cor e meta opcional; o saldo vem dos lançamentos (`saldoCaixinha`). Excluir NÃO apaga os aportes já feitos.
  */
-export default function CaixinhasManager({ goals, transactions, reservaGoalId, onAddGoal, onUpdateGoal, onRemoveGoal, onUsarComoReserva, onUpdateMany, onVinculado }) {
+export default function CaixinhasManager({ goals, transactions, reservaGoalId, onAddGoal, onUpdateGoal, onRemoveGoal, onUsarComoReserva, onUpdateMany, onVinculado, onRemove }) {
   const semVinculo = useMemo(
     () => investidoSemCaixinha({ transactions, goals, hoje: todayStr() }),
     [transactions, goals]
@@ -32,6 +32,24 @@ export default function CaixinhasManager({ goals, transactions, reservaGoalId, o
     catch (e) { console.error('[CaixinhasManager]', e); setErro('Não foi possível mover. Tente de novo.'); }
     finally { setVinculando(false); }
   };
+  const ocultar = async (ids, oculto) => {
+    setVinculando(true);
+    setErro('');
+    try { await onUpdateMany(atualizacoesDeOcultar(ids, oculto)); }
+    catch (e) { console.error('[CaixinhasManager]', e); setErro('Não foi possível salvar. Tente de novo.'); }
+    finally { setVinculando(false); }
+  };
+  const excluirLancamento = async (i) => {
+    const efeito = i.valor > 0
+      ? 'Ele sai do total investido e o valor volta para o saldo da conta.'
+      : 'Ele deixa de descontar do investido e o valor sai do saldo da conta.';
+    const aviso = `Excluir "${i.descricao}" (${formatBRL(i.valor)})?\n\n${efeito}${i.recorrente ? '\nÉ recorrente: TODAS as repetições são apagadas.' : ''}\nNão dá para desfazer. Para só tirar da lista, use "Ocultar".`;
+    if (!window.confirm(aviso)) return;
+    try { await onRemove(i.id); }
+    catch (e) { console.error('[CaixinhasManager]', e); setErro('Não foi possível excluir. Tente de novo.'); }
+  };
+  const [verOcultos, setVerOcultos] = useState(false);
+  const botao = { background: 'none', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text-secondary)', fontSize: 11, padding: '5px 10px', cursor: 'pointer' };
   const [aberto, setAberto] = useState(null); // null | 'novo' | id da caixinha em edição
   const [nome, setNome] = useState('');
   const [meta, setMeta] = useState('');
@@ -162,6 +180,10 @@ export default function CaixinhasManager({ goals, transactions, reservaGoalId, o
                 </div>
                 <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-primary)', whiteSpace: 'nowrap' }}>{formatBRL(i.valor)}</span>
               </div>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 6, marginTop: 6 }}>
+                {onUpdateMany && <button type="button" disabled={vinculando} onClick={() => ocultar([i.id], true)} style={botao}>Ocultar</button>}
+                {onRemove && <button type="button" onClick={() => excluirLancamento(i)} style={{ ...botao, color: 'var(--saida)' }}>Excluir</button>}
+              </div>
               {onUpdateMany && (goals || []).length > 0 && (
                 <select value="" disabled={vinculando} onChange={e => e.target.value && mover([i.id], e.target.value)} style={{ ...campo, marginTop: 6 }}>
                   <option value="">Mover para caixinha…</option>
@@ -176,7 +198,27 @@ export default function CaixinhasManager({ goals, transactions, reservaGoalId, o
               {goals.map(g => <option key={g.id} value={g.id}>{g.nome}</option>)}
             </select>
           )}
+          {onUpdateMany && semVinculo.itens.length > 1 && (
+            <button type="button" disabled={vinculando} onClick={() => ocultar(semVinculo.itens.map(i => i.id), true)} style={{ ...botao, width: '100%', marginTop: 8, padding: '8px' }}>
+              Limpar lista (ocultar todos, sem apagar)
+            </button>
+          )}
           {erro && aberto === null && <p style={{ margin: '8px 0 0', fontSize: 12, color: 'var(--saida)' }}>{erro}</p>}
+        </div>
+      )}
+
+      {/* Ocultados: continuam valendo nos cálculos, só saíram da lista */}
+      {semVinculo.ocultos.length > 0 && (
+        <div style={{ marginTop: 8 }}>
+          <button type="button" onClick={() => setVerOcultos(v => !v)} style={{ background: 'none', border: 'none', padding: 0, fontSize: 11, color: 'var(--text-muted)', cursor: 'pointer' }}>
+            {semVinculo.ocultos.length} lançamento(s) oculto(s) · {verOcultos ? 'esconder' : 'ver'}
+          </button>
+          {verOcultos && semVinculo.ocultos.map(i => (
+            <div key={i.id} style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 6, fontSize: 11, color: 'var(--text-secondary)' }}>
+              <span style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>{i.descricao} · {formatBRL(i.valor)}</span>
+              <button type="button" disabled={vinculando} onClick={() => ocultar([i.id], false)} style={botao}>Mostrar</button>
+            </div>
+          ))}
         </div>
       )}
     </div>
