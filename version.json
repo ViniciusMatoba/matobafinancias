@@ -1,7 +1,7 @@
 {
-  "version": "1.6.223",
+  "version": "1.6.224",
   "date": "16/12/2026",
   "notes": [
-    "Painel → Tags: ao tocar numa tag, além do total por categoria, aparecem os lançamentos um a um (descrição, valor, categoria, cartão e parcela). A data mostrada é a da compra ou do pagamento, não a do pagamento da fatura. Os totais e o período continuam com a mesma regra (o que saiu da conta)."
+    "Investimentos: todo valor investido que está fora de uma caixinha (de qualquer tipo, ou sem tipo) aparece em Suas caixinhas, com o botão \"Mover para caixinha…\" (ou mover tudo). O valor passa a somar no saldo da caixinha; o total investido e a conta não mudam. Antes só era possível com o tipo \"Caixinha / resgate imediato\". Nomes longos na aba agora quebram linha em vez de cortar."
   ]
 }
