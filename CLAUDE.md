@@ -78,7 +78,7 @@ npm run release   # ✅ USAR ESTE — fluxo completo (Git Push + deploy no GitHu
 ## Sistema de Versão
 
 - **Arquivo**: `src/utils/version.js` — exporta `APP_VERSION`, `APP_VERSION_DATE`, `CHANGELOG[]`
-- **Versão atual**: v1.6.226
+- **Versão atual**: v1.6.227
 
 ### Regra de bump
 
@@ -118,9 +118,10 @@ Verificações ocorrem: na abertura, ao ganhar foco e a cada 60 segundos.
 
 ## Estado Atual (atualizar após cada sessão)
 
-**Versão**: v1.6.226 — 22/12/2026
+**Versão**: v1.6.227 — 22/12/2026
 
 **Últimas features**:
+- v1.6.227 — RESUMO PARA O MATOBA PAINEL (repo próprio, `../matoba-painel`): `useResumoCentral` (AppContext) grava `painel/{uid}/apps/financas` com `montarResumoCentral` (`utils/resumoCentral.js`): saldo por dia (31 dias, igual ao Saldo Global), contas (sem "diário", como Próximas Contas), orçamento do mês e investido. Só atualiza com o app aberto. Mudou a regra de uma dessas telas → mudar aqui (teste em `resumoCentral.test.js`). Regra `painel/{uid}` em `firestore.rules`
 - v1.6.226 — Regra `fit/{uid}/{document=**}` em `firestore.rules` para o Matoba Fit (app de treinos em repositório próprio, `../matoba-fit`, mesmo projeto Firebase). As regras do projeto ficam SÓ aqui; deploy: `firebase deploy --only firestore:rules`
 - v1.6.225 — "Investido fora de caixinha": Ocultar (`ocultoNaCaixinha: true`, só tira da lista; vale em todos os cálculos; reversível em "N oculto(s)"), "Limpar lista" (oculta todos) e Excluir (`onRemove`, com confirmação do efeito no saldo; recorrente apaga a série)
 - v1.6.224 — MOVER INVESTIDO PARA CAIXINHA: `investidoSemCaixinha` + `atualizacoesParaCaixinha` (`classesInvestimento.js`, substituem `caixinhaSemVinculo`) listam em "Suas caixinhas" TODO lançamento de investimento/resgate/ajuste sem `metaId` válido (qualquer classe) e gravam `metaId` + classe `caixinha`, um a um ou todos. Limite conhecido: `saldoCaixinha` conta aporte recorrente uma vez só; não há transferência de valor parcial de um lançamento

@@ -1,7 +1,14 @@
-export const APP_VERSION = '1.6.226';
+export const APP_VERSION = '1.6.227';
 export const APP_VERSION_DATE = '22/12/2026';
 
 export const CHANGELOG = [
+  {
+    version: '1.6.227',
+    date: '22/12/2026',
+    changes: [
+      'Novo Matoba Painel: o app passa a gravar um resumo (saldo previsto para 31 dias, próximas contas, orçamento do mês e total investido) que o painel mostra. Só você tem acesso. Nada muda nas suas finanças.',
+    ],
+  },
   {
     version: '1.6.226',
     date: '22/12/2026',

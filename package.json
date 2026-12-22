@@ -1,7 +1,7 @@
 {
   "name": "matoba-financas",
   "private": true,
-  "version": "1.6.226",
+  "version": "1.6.227",
   "type": "module",
   "scripts": {
     "dev": "vite",

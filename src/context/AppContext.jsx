@@ -5,6 +5,7 @@ import { useWallets } from '../hooks/useWallets';
 import { useGoals } from '../hooks/useGoals';
 import { useConfig } from '../hooks/useConfig';
 import { useVersionCheck, triggerUpdate } from '../hooks/useVersionCheck';
+import { useResumoCentral } from '../hooks/useResumoCentral';
 import { useToast } from '../components/shared/Toast';
 import { addMonths, todayStr } from '../utils/formatters';
 import { expandOccurrences } from '../utils/projectionCalc';
@@ -35,6 +36,8 @@ export function AppProvider({ user, children }) {
   const { updateAvailable, latestVersion, latestNotes } = useVersionCheck();
 
   const dataLoading = configLoading || transactionsLoading || walletsLoading || goalsLoading || cardsLoading;
+
+  useResumoCentral({ uid, transactions, wallets, config, carregando: dataLoading });
 
   // ── Estado de UI ──────────────────────────────────────────────────────────────
   const [view, setView] = useState('home');

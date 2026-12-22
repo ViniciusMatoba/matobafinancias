@@ -1,7 +1,7 @@
 {
-  "version": "1.6.226",
+  "version": "1.6.227",
   "date": "22/12/2026",
   "notes": [
-    "Preparação do banco de dados para o novo app Matoba Fit (treinos), que usa a mesma conta. Nada muda nas suas finanças."
+    "Novo Matoba Painel: o app passa a gravar um resumo (saldo previsto para 31 dias, próximas contas, orçamento do mês e total investido) que o painel mostra. Só você tem acesso. Nada muda nas suas finanças."
   ]
 }

@@ -43,6 +43,11 @@ service cloud.firestore {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
 
+    // Matoba Painel: resumo que cada app grava para o painel mostrar, só da própria pessoa
+    match /painel/{uid}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
     // Códigos temporários de vinculação Telegram (expiram em 15 min)
     match /telegramLinks/{code} {
       allow create: if request.auth != null
