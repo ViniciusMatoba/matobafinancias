@@ -1,7 +1,7 @@
 {
-  "version": "1.6.225",
-  "date": "16/12/2026",
+  "version": "1.6.226",
+  "date": "22/12/2026",
   "notes": [
-    "Investimentos → Investido fora de caixinha: cada lançamento agora tem Ocultar (só sai da lista, não muda nenhum valor, dá para mostrar de novo) e Excluir (apaga o lançamento e muda o saldo da conta, com confirmação), além de Mover. O botão \"Limpar lista\" oculta todos de uma vez."
+    "Preparação do banco de dados para o novo app Matoba Fit (treinos), que usa a mesma conta. Nada muda nas suas finanças."
   ]
 }
